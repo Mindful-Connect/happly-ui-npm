@@ -47,8 +47,11 @@ function useControllableFieldValue<TValue>(
   const onChange = React.useCallback(
     (next: TValue) => {
       if (!hasExplicitValue && !binding) setInternalValue(next);
-      if (hasExplicitOnChange) onChangeProp?.(next);
-      else binding?.onChange(next);
+      // A form-bound field with only `onChange` passed still reads its value
+      // from the binding, so the binding has to hear the change too, or the
+      // field looks frozen.
+      if (!hasExplicitValue || !hasExplicitOnChange) binding?.onChange(next);
+      onChangeProp?.(next);
     },
     [hasExplicitValue, hasExplicitOnChange, onChangeProp, binding]
   );
