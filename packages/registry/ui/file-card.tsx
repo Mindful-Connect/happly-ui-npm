@@ -255,7 +255,9 @@ const FileCardHint = React.forwardRef<
   return (
     <p
       ref={forwardedRef}
-      className={cn('text-paragraph-xs text-text-soft-400 truncate', className)}
+      // Hints are read ("Use a horizontal image…"): #525866, not the
+      // decorative #99A0AE (HW-756 U22).
+      className={cn('text-paragraph-xs text-text-sub-600 truncate', className)}
       {...rest}
     />
   );
@@ -380,7 +382,7 @@ const FileCardDownloadButton = React.forwardRef<
         type='button'
         aria-label={ariaLabel}
         className={cn(
-          'text-text-sub-600 flex shrink-0 items-center justify-center rounded-md p-0.5',
+          'text-text-sub-600 flex shrink-0 items-center justify-center rounded-lg p-0.5',
           'hover:text-text-strong-950 transition-colors duration-150 ease-out',
           'focus-visible:shadow-button-important-focus outline-none',
           className
@@ -406,7 +408,7 @@ const FileCardCloseButton = React.forwardRef<
       type='button'
       aria-label={ariaLabel}
       className={cn(
-        'text-text-sub-600 flex shrink-0 items-center justify-center rounded-md p-0.5',
+        'text-text-sub-600 flex shrink-0 items-center justify-center rounded-lg p-0.5',
         'hover:text-text-strong-950 transition-colors duration-150 ease-out',
         'focus-visible:shadow-button-important-focus outline-none',
         className
@@ -612,7 +614,7 @@ const FileCardDeleteButton = React.forwardRef<
         type='button'
         aria-label={ariaLabel}
         className={cn(
-          'text-text-sub-600 flex shrink-0 items-center justify-center rounded-md p-0.5',
+          'text-text-sub-600 flex shrink-0 items-center justify-center rounded-lg p-0.5',
           'hover:text-text-strong-950 transition-colors duration-150 ease-out',
           'focus-visible:shadow-button-important-focus outline-none',
           className

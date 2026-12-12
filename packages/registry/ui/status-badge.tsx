@@ -37,7 +37,7 @@ export const statusBadgeVariants = tv({
         root: 'rounded-full',
       },
       false: {
-        root: 'rounded-md',
+        root: 'rounded-lg',
       },
     },
     status: {
@@ -59,26 +59,30 @@ export const statusBadgeVariants = tv({
       },
     },
   },
+  // Light chips set their text in the dark shade of the colour (HW-756
+  // U23): the base shades read at 2.1–3.2:1 on their own tints. Green and
+  // orange take `-dark` (9.8:1 and 8.8:1); red takes `-darker` (4.6:1), which
+  // already passes and stays red. Icons and dots keep the base shade.
   compoundVariants: [
     {
       variant: 'light',
       status: 'completed',
       class: {
-        root: 'bg-success-lighter text-success-base',
+        root: 'bg-success-lighter text-success-dark',
       },
     },
     {
       variant: 'light',
       status: 'pending',
       class: {
-        root: 'bg-warning-lighter text-warning-base',
+        root: 'bg-warning-lighter text-warning-dark',
       },
     },
     {
       variant: 'light',
       status: 'failed',
       class: {
-        root: 'bg-error-lighter text-error-base',
+        root: 'bg-error-lighter text-error-darker',
       },
     },
     {

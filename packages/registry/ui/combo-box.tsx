@@ -379,7 +379,18 @@ ComboBoxRoot.displayName = 'ComboBoxRoot';
 
 // ─── SearchTrigger ──────────────────────────────────────────
 
+type ComboBoxInputProps = Pick<
+  React.InputHTMLAttributes<HTMLInputElement>,
+  | 'id'
+  | 'aria-labelledby'
+  | 'aria-describedby'
+  | 'aria-required'
+  | 'aria-invalid'
+>;
+
 type ComboBoxSearchTriggerProps = {
+  /** Extra accessibility attributes for the search input (label, required, error). */
+  inputProps?: ComboBoxInputProps;
   /** Leading icon component (defaults to RiSearchLine) */
   leadingIcon?: React.ElementType;
   /** Trailing icon component (defaults to RiArrowDownSLine) */
@@ -399,6 +410,7 @@ const ComboBoxSearchTrigger = React.forwardRef<
       trailingIcon = RiArrowDownSLine,
       placeholder = 'Choose or search…',
       className,
+      inputProps,
     },
     forwardedRef
   ) => {
@@ -406,9 +418,11 @@ const ComboBoxSearchTrigger = React.forwardRef<
     const anchorRef = useAnchorRef();
 
     function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-      // Create item, when present, occupies index 0; real options shift by 1.
-      const createOffset = ctx.createItem ? 1 : 0;
-      const count = ctx.filteredOptions.length + createOffset;
+      // The create item, when present, comes AFTER the matching options
+      // (index = filteredOptions.length), so an existing match is offered
+      // first and "Add …" can't be picked by accident over it (HW-755 B28).
+      const createIndex = ctx.createItem ? ctx.filteredOptions.length : -1;
+      const count = ctx.filteredOptions.length + (ctx.createItem ? 1 : 0);
 
       switch (e.key) {
         case 'ArrowDown': {
@@ -454,11 +468,10 @@ const ComboBoxSearchTrigger = React.forwardRef<
             if (ctx.createItem) ctx.commitCreate();
             break;
           }
-          if (createOffset && ctx.highlightedIndex === 0) {
+          if (ctx.highlightedIndex === createIndex) {
             ctx.commitCreate();
           } else {
-            const option =
-              ctx.filteredOptions[ctx.highlightedIndex - createOffset];
+            const option = ctx.filteredOptions[ctx.highlightedIndex];
             if (option) ctx.toggle(option.value);
           }
           break;
@@ -487,6 +500,7 @@ const ComboBoxSearchTrigger = React.forwardRef<
             <Input.Icon as={leadingIcon} />
             <Input.Input
               ref={forwardedRef}
+              {...inputProps}
               role='combobox'
               aria-expanded={ctx.open}
               aria-haspopup='listbox'
@@ -565,7 +579,6 @@ function ComboBoxContent({
 
   if (ctx.pureFreeform) return null;
 
-  const createOffset = ctx.createItem ? 1 : 0;
   const isEmpty = ctx.filteredOptions.length === 0 && !ctx.createItem;
   const emptyText = ctx.isQueryAlreadySelected
     ? alreadyAddedMessage
@@ -577,16 +590,17 @@ function ComboBoxContent({
       <ComboBoxEmpty>{emptyText}</ComboBoxEmpty>
     ) : (
       <div className='flex flex-col gap-1'>
-        {ctx.createItem && (
-          <ComboBoxCreateItem index={0} item={ctx.createItem} />
-        )}
+        {/* Existing matches first, then "Add …" (HW-755 B28) — typing "Bench"
+            used to offer creating it above the existing "Benchmarking". */}
         {ctx.filteredOptions.map((option, index) => (
-          <ComboBoxItem
-            key={option.value}
-            value={option.value}
-            index={index + createOffset}
-          />
+          <ComboBoxItem key={option.value} value={option.value} index={index} />
         ))}
+        {ctx.createItem && (
+          <ComboBoxCreateItem
+            index={ctx.filteredOptions.length}
+            item={ctx.createItem}
+          />
+        )}
       </div>
     ));
 
@@ -948,6 +962,8 @@ type ComboBoxComposedProps = Omit<ComboBoxRootProps, 'children'> & {
   selectAllLabel?: string;
   /** Tag visual variant for selected items */
   tagVariant?: 'stroke' | 'gray';
+  /** Extra accessibility attributes for the search input (label, required, error). */
+  inputProps?: ComboBoxInputProps;
 };
 
 const ComboBoxComposed = React.forwardRef<
@@ -962,6 +978,7 @@ const ComboBoxComposed = React.forwardRef<
       alreadyAddedMessage,
       selectAllLabel,
       tagVariant,
+      inputProps,
       ...rootProps
     },
     forwardedRef
@@ -972,6 +989,7 @@ const ComboBoxComposed = React.forwardRef<
           ref={forwardedRef}
           leadingIcon={icon}
           placeholder={placeholder}
+          inputProps={inputProps}
         />
         <ComboBoxContent
           emptyMessage={emptyMessage}

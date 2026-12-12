@@ -29,7 +29,7 @@ export const compactButtonVariants = tv({
       stroke: {
         root: [
           // base
-          'border border-stroke-soft-200 bg-bg-white-0 text-text-sub-600 shadow-regular-xs',
+          'border border-stroke-sub-300 bg-bg-white-0 text-text-sub-600 shadow-regular-xs',
           // hover
           'hover:border-transparent hover:bg-bg-weak-50 hover:text-text-strong-950 hover:shadow-none',
           // focus
@@ -73,8 +73,9 @@ export const compactButtonVariants = tv({
       true: {
         root: 'rounded-full',
       },
+      // 8, not 6: 6 is off the 8/12/16/20/full scale (HW-756 U28).
       false: {
-        root: 'rounded-md',
+        root: 'rounded-lg',
       },
     },
   },

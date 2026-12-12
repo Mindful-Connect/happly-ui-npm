@@ -16,13 +16,18 @@ const radioCardVariants = tv({
       // base
       'group/card relative flex w-full cursor-pointer items-center gap-3.5 rounded-xl p-4',
       'bg-bg-white-0 shadow-regular-xs',
-      'ring-1 ring-inset ring-stroke-soft-200',
+      'ring-1 ring-inset ring-stroke-sub-300',
       // ring + shadow both compile to box-shadow in Tailwind v4
       'transition-[background-color,box-shadow] duration-150 ease-out',
       // hover
-      'hover:bg-bg-weak-50 hover:ring-transparent',
+      'hover:bg-bg-weak-50 hover:shadow-none hover:ring-transparent',
       // keyboard focus only — avoid sticky ring after mouse-click selection
       'has-[:focus-visible]:shadow-button-important-focus has-[:focus-visible]:ring-stroke-strong-950',
+      // A checked card already has that dark edge, so focus added only the
+      // faint halo and looked like no focus at all (HW-756 B2). A solid 2px
+      // ring outside the 2px gap, as on filled buttons, shows in both states.
+      // An outline, because the box-shadow ring is the card's edge.
+      'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-stroke-strong-950',
       // checked
       'data-[state=checked]:ring-stroke-strong-950',
       // disabled — unchecked flattens to gray, checked keeps the white card

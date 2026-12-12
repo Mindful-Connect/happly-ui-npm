@@ -898,7 +898,7 @@ const FileUploadButton = React.forwardRef<
       ref={forwardedRef}
       className={cn(
         'bg-bg-white-0 text-label-sm text-text-sub-600 inline-flex h-8 items-center justify-center gap-2.5 rounded-lg px-2.5 whitespace-nowrap',
-        'ring-stroke-soft-200 shadow-regular-xs pointer-events-none ring-1 ring-inset',
+        'ring-stroke-sub-300 shadow-regular-xs pointer-events-none ring-1 ring-inset',
         isDisabled && 'text-text-disabled-300',
         className
       )}

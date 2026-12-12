@@ -148,9 +148,10 @@ const CheckboxRoot = React.forwardRef<
             height='16'
             rx='4'
             className={cn(
-              'fill-bg-soft-200 transition-[fill] duration-150 ease-out',
+              // #CACFD8 edge: #EAECF0 is 1.18:1 on white (HW-756 U29)
+              'fill-bg-sub-300 transition-[fill] duration-150 ease-out',
               // hover
-              'group-hover/checkbox:fill-bg-sub-300',
+              'group-hover/checkbox:fill-neutral-400',
               // disabled
               'group-disabled/checkbox:fill-bg-soft-200',
               // disabled checked

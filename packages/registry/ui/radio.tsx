@@ -123,9 +123,10 @@ const RadioGroupItem = React.forwardRef<
           cy='10'
           r='8'
           className={cn(
-            'fill-bg-soft-200 transition-[fill] duration-150 ease-out',
+            // #CACFD8 edge: #EAECF0 is 1.18:1 on white (HW-756 U29)
+            'fill-bg-sub-300 transition-[fill] duration-150 ease-out',
             // hover
-            'group-hover/radio:fill-bg-sub-300',
+            'group-hover/radio:fill-neutral-400',
             // focus
             outerClasses,
             // disabled + unchecked — checked keeps the white base for the gray ring;

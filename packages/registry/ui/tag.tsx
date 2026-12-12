@@ -69,7 +69,7 @@ export const tagVariants = tv({
         root: 'rounded-full',
       },
       false: {
-        root: 'rounded-md',
+        root: 'rounded-lg',
       },
     },
     disabled: {

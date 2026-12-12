@@ -27,6 +27,8 @@ const ProgressCircleRoot = React.forwardRef<
       className,
       children,
       color = 'stroke-primary-base',
+      // The design system's neutral track (bg-soft-200), the same as the
+      // member side: the darker #CACFD8 was rolled back (HAP-268 U27, U29).
       baseColor = 'stroke-bg-soft-200',
       ...rest
     }: ProgressCircleRootProps,

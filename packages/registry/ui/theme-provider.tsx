@@ -310,7 +310,7 @@ const ThemeProviderRoot = React.forwardRef<
     {
       primaryColor,
       scope = 'scoped',
-      darkMode = 'media',
+      darkMode = 'class',
       style,
       children,
       ...rest
@@ -370,4 +370,7 @@ export {
   generateScale,
   buildCssVars,
   contrastColor,
+  hexToRgb,
+  rgbToOklch,
+  oklchToRgb,
 };

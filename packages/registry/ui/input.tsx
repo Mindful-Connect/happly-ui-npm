@@ -22,8 +22,9 @@ export const inputVariants = tv({
       'group relative flex w-full overflow-hidden bg-bg-white-0 text-text-strong-950 shadow-regular-xs',
       'transition-[box-shadow] duration-150 ease-out',
       'divide-x divide-stroke-soft-200',
-      // before
-      'before:absolute before:inset-0 before:ring-1 before:ring-inset before:ring-stroke-soft-200',
+      // before — the edge is #CACFD8: #EAECF0 is 1.18:1 on white and the
+      // field's edge disappears (HW-756 U29)
+      'before:absolute before:inset-0 before:ring-1 before:ring-inset before:ring-stroke-sub-300',
       'before:pointer-events-none before:rounded-[inherit]',
       'before:transition-[box-shadow] before:duration-150 before:ease-out',
       // hover
@@ -111,7 +112,8 @@ export const inputVariants = tv({
     // touching the others.
     size: {
       medium: {
-        root: 'rounded-10',
+        // 8, like the 40px button: 10 was off the scale (HW-756 U28).
+        root: 'rounded-lg',
         wrapper: 'gap-2 px-3',
         input: 'h-10 text-paragraph-md sm:text-paragraph-sm',
       },
@@ -142,7 +144,7 @@ export const inputVariants = tv({
           // hover
           'hover:[&:not(:has(input:focus)):has(>:only-child)]:before:ring-transparent',
           // hover override inside section toggle (keep ring visible against toggle bg)
-          '[[data-section-toggle-open]_&]:hover:[&:not(:has(input:focus)):has(>:only-child)]:before:ring-stroke-soft-200',
+          '[[data-section-toggle-open]_&]:hover:[&:not(:has(input:focus)):has(>:only-child)]:before:ring-stroke-sub-300',
         ],
       },
     },

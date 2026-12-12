@@ -38,7 +38,7 @@ function LabelAsterisk({
     <>
       <span
         aria-hidden='true'
-        className={cn('text-error-base ml-px', className)}
+        className={cn('text-error-darker ml-px', className)}
         {...rest}
       >
         {children || '*'}
@@ -72,7 +72,7 @@ function LabelInfoIcon({ className, ...rest }: React.SVGProps<SVGSVGElement>) {
       viewBox='0 0 20 20'
       fill='none'
       xmlns='http://www.w3.org/2000/svg'
-      className={cn('text-text-disabled-300 h-5 w-5', className)}
+      className={cn('text-text-soft-400 h-5 w-5', className)}
       aria-hidden='true'
       {...rest}
     >
