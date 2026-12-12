@@ -24,7 +24,7 @@ export const inputVariants = tv({
       'divide-x divide-stroke-soft-200',
       // before — the edge is #CACFD8: #EAECF0 is 1.18:1 on white and the
       // field's edge disappears (HW-756 U29)
-      'before:absolute before:inset-0 before:ring-1 before:ring-inset before:ring-stroke-sub-300',
+      'before:absolute before:inset-0 before:ring-1 before:ring-inset before:ring-stroke-soft-200',
       'before:pointer-events-none before:rounded-[inherit]',
       'before:transition-[box-shadow] before:duration-150 before:ease-out',
       // hover
@@ -144,7 +144,7 @@ export const inputVariants = tv({
           // hover
           'hover:[&:not(:has(input:focus)):has(>:only-child)]:before:ring-transparent',
           // hover override inside section toggle (keep ring visible against toggle bg)
-          '[[data-section-toggle-open]_&]:hover:[&:not(:has(input:focus)):has(>:only-child)]:before:ring-stroke-sub-300',
+          '[[data-section-toggle-open]_&]:hover:[&:not(:has(input:focus)):has(>:only-child)]:before:ring-stroke-soft-200',
         ],
       },
     },

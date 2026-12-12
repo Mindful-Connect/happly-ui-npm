@@ -38,7 +38,7 @@ export const paginationVariants = tv({
         item: [
           // base
           // #CACFD8 edge, like the other controls (HW-756 U29)
-          'h-8 min-w-8 rounded-lg px-1.5 ring-1 ring-inset ring-stroke-sub-300',
+          'h-8 min-w-8 rounded-lg px-1.5 ring-1 ring-inset ring-stroke-soft-200',
           // hover
           'hover:bg-bg-weak-50 hover:ring-transparent',
         ],
@@ -53,7 +53,7 @@ export const paginationVariants = tv({
         root: 'gap-2',
         item: [
           // base
-          'h-8 min-w-8 rounded-full px-1.5 ring-1 ring-inset ring-stroke-sub-300',
+          'h-8 min-w-8 rounded-full px-1.5 ring-1 ring-inset ring-stroke-soft-200',
           // hover
           'hover:bg-bg-weak-50 hover:ring-transparent',
         ],
@@ -65,7 +65,7 @@ export const paginationVariants = tv({
         ],
       },
       group: {
-        root: 'divide-x divide-stroke-sub-300 overflow-hidden rounded-lg border border-stroke-sub-300',
+        root: 'divide-x divide-stroke-soft-200 overflow-hidden rounded-lg border border-stroke-soft-200',
         item: [
           // base
           'h-8 min-w-10 px-1.5',

@@ -16,7 +16,7 @@ const radioCardVariants = tv({
       // base
       'group/card relative flex w-full cursor-pointer items-center gap-3.5 rounded-xl p-4',
       'bg-bg-white-0 shadow-regular-xs',
-      'ring-1 ring-inset ring-stroke-sub-300',
+      'ring-1 ring-inset ring-stroke-soft-200',
       // ring + shadow both compile to box-shadow in Tailwind v4
       'transition-[background-color,box-shadow] duration-150 ease-out',
       // hover

@@ -142,7 +142,7 @@ const Textarea = React.forwardRef<
             hasFade && '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
             simple && [
               'bg-bg-white-0 shadow-regular-xs min-h-28 rounded-xl px-3 py-2.5',
-              'ring-stroke-sub-300 ring-1 ring-inset',
+              'ring-stroke-soft-200 ring-1 ring-inset',
               'transition-[background-color,box-shadow] duration-150 ease-out',
               // When resizing is enabled (consumer adds resize-y / resize),
               // swap the native grabber for the same handle glyph the wrapped
@@ -284,7 +284,7 @@ const TextareaRoot = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
             // base
             'group/textarea bg-bg-white-0 shadow-regular-xs relative flex w-full flex-col rounded-xl pb-2.5',
             // #CACFD8 edge: #EAECF0 is 1.18:1 on white (HW-756 U29)
-            'ring-stroke-sub-300 ring-1 ring-inset',
+            'ring-stroke-soft-200 ring-1 ring-inset',
             'transition-[background-color,box-shadow] duration-150 ease-out',
             // hover
             'hover:[&:not(:focus-within)]:bg-bg-weak-50',

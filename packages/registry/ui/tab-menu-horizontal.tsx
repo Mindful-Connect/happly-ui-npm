@@ -73,7 +73,7 @@ export const tabMenuHorizontalVariants = tv({
       class: {
         item: [
           // #CACFD8 edge, like the other controls (HW-756 U29)
-          'border-stroke-sub-300 bg-bg-white-0 text-text-sub-600 shadow-regular-xs',
+          'border-stroke-soft-200 bg-bg-white-0 text-text-sub-600 shadow-regular-xs',
           'hover:border-neutral-400 hover:text-text-strong-950',
         ],
       },
@@ -93,7 +93,7 @@ export const tabMenuHorizontalVariants = tv({
       class: {
         item: [
           // #CACFD8 edge, like the other controls (HW-756 U29)
-          'border-stroke-sub-300 bg-bg-white-0 text-text-sub-600 shadow-regular-xs',
+          'border-stroke-soft-200 bg-bg-white-0 text-text-sub-600 shadow-regular-xs',
           'hover:border-neutral-400 hover:text-text-strong-950',
         ],
       },

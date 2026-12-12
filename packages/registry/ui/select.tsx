@@ -16,7 +16,7 @@ export const selectVariants = tv({
   slots: {
     triggerRoot: [
       // base — #CACFD8 edge: #EAECF0 is 1.18:1 on white (HW-756 U29)
-      'group/trigger min-w-0 shrink-0 bg-bg-white-0 shadow-regular-xs outline-none ring-1 ring-inset ring-stroke-sub-300',
+      'group/trigger min-w-0 shrink-0 bg-bg-white-0 shadow-regular-xs outline-none ring-1 ring-inset ring-stroke-soft-200',
       'text-paragraph-sm text-text-strong-950',
       'flex items-center text-left',
       'transition-[background-color,color,box-shadow] duration-150 ease-out',
@@ -24,7 +24,7 @@ export const selectVariants = tv({
       // hover
       'hover:bg-bg-weak-50 hover:ring-transparent hover:shadow-none',
       // hover override inside section toggle (bg-weak-50 clashes with toggle bg)
-      '[[data-section-toggle-open]_&]:hover:bg-bg-white-0 [[data-section-toggle-open]_&]:hover:ring-stroke-sub-300',
+      '[[data-section-toggle-open]_&]:hover:bg-bg-white-0 [[data-section-toggle-open]_&]:hover:ring-stroke-soft-200',
       // focus (focus-visible only: the trigger takes DOM focus on every mouse
       // click and after the menu closes — a ring there reads as stuck)
       'focus:outline-none',

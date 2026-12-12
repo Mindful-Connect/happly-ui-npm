@@ -269,7 +269,7 @@ export const buttonVariants = tv({
       class: {
         root: [
           // base — #CACFD8 edge: #EAECF0 is 1.18:1 on white (HW-756 U29)
-          'bg-bg-white-0 text-text-sub-600 shadow-regular-xs ring-stroke-sub-300',
+          'bg-bg-white-0 text-text-sub-600 shadow-regular-xs ring-stroke-soft-200',
           // hover
           'hover:bg-bg-weak-50 hover:text-text-strong-950 hover:shadow-none hover:ring-transparent',
           // focus
