@@ -27,6 +27,24 @@ const MONTHS = [
   'Dec',
 ];
 
+/**
+ * The Intl locale for the caption and the month grid, taken from the date-fns
+ * `locale` the caller already passes to DayPicker. English (or no locale)
+ * stays on en-US, so those screens don't change; French gets
+ * "septembre 2026" and "janv.", matching the French weekday row.
+ */
+function intlLocaleOf(locale: CalendarProps['locale']): string {
+  const code = locale?.code;
+  return code && !code.startsWith('en') ? code : 'en-US';
+}
+
+function monthLabel(index: number, intlLocale: string): string {
+  if (intlLocale === 'en-US') return MONTHS[index];
+  return new Date(2000, index, 1).toLocaleDateString(intlLocale, {
+    month: 'short',
+  });
+}
+
 const navButtonClass = compactButtonVariants({
   variant: 'white',
   size: 'large',
@@ -52,6 +70,7 @@ function MonthGrid({
   onPrevYear,
   onNextYear,
   onClickCaption,
+  intlLocale,
 }: {
   displayYear: number;
   currentMonth: number;
@@ -60,6 +79,7 @@ function MonthGrid({
   onPrevYear: () => void;
   onNextYear: () => void;
   onClickCaption: () => void;
+  intlLocale: string;
 }) {
   return (
     <div className='flex min-h-[292px] w-[332px] grow flex-col gap-y-3 p-4'>
@@ -104,7 +124,7 @@ function MonthGrid({
               )}
               onClick={() => onSelectMonth(i)}
             >
-              {name}
+              {monthLabel(i, intlLocale)}
             </button>
           ))}
         </div>
@@ -205,6 +225,7 @@ function Calendar({
   });
 
   const displayMonth = controlledMonth ?? internalMonth;
+  const intlLocale = intlLocaleOf(rest.locale);
 
   const handleMonthChange = React.useCallback(
     (date: Date) => {
@@ -306,6 +327,7 @@ function Calendar({
               next.setFullYear(next.getFullYear() + 1);
               handleMonthChange(next);
             }}
+            intlLocale={intlLocale}
             onClickCaption={() => {
               setYearGridStart(
                 displayMonth.getFullYear() - (displayMonth.getFullYear() % 20)
@@ -340,7 +362,7 @@ function Calendar({
               table: 'w-full border-collapse',
               head_row: 'flex gap-2',
               head_cell:
-                'text-text-soft-400 text-label-sm uppercase w-9 h-8 flex items-center justify-center text-center',
+                'text-text-sub-600 text-label-sm uppercase w-9 h-8 flex items-center justify-center text-center',
               root: 'grow flex flex-col',
               row: 'grid grid-flow-col auto-cols-auto w-full mt-1 gap-1',
               cell: cn(
@@ -384,8 +406,11 @@ function Calendar({
                 'day-range-middle !text-primary-base !bg-transparent',
               day_today: 'day-today',
               day_outside:
-                'day-outside !text-text-disabled-300 aria-[selected]:!text-static-white',
-              day_disabled: 'day-disabled !text-text-disabled-300',
+                'day-outside !text-text-soft-400 aria-[selected]:!text-static-white',
+              // Lighter than the disabled-text token (#717784): next to the
+              // #525866 enabled days it must still read as unavailable, and
+              // inactive controls are exempt from contrast (HW-756 U29).
+              day_disabled: 'day-disabled !text-text-soft-400',
               day_hidden: 'invisible',
               ...classNames,
             }}
@@ -397,7 +422,7 @@ function Calendar({
               }: {
                 displayMonth: Date;
               }) => {
-                const label = captionDate.toLocaleDateString('en-US', {
+                const label = captionDate.toLocaleDateString(intlLocale, {
                   month: 'long',
                   year: 'numeric',
                 });

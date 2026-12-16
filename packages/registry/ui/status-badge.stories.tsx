@@ -17,10 +17,12 @@ export const Playground = {
     children: 'Badge',
     variant: 'stroke',
     status: 'completed',
+    size: 'medium',
   },
   argTypes: {
     children: { control: 'text' },
     variant: { control: 'select', options: ['stroke', 'light'] },
+    size: { control: 'select', options: ['small', 'medium'] },
     status: {
       control: 'select',
       options: ['completed', 'pending', 'failed', 'disabled'],

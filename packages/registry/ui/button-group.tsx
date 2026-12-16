@@ -34,6 +34,19 @@ export const buttonGroupVariants = tv({
   },
   variants: {
     size: {
+      // 40px, level with the default input and button (HW-756 U28)
+      medium: {
+        item: [
+          // base
+          'h-10 gap-4 px-4 text-label-sm',
+          // radius
+          'first:rounded-l-lg last:rounded-r-lg',
+        ],
+        icon: [
+          // base
+          '-mx-2 w-5 h-5',
+        ],
+      },
       small: {
         item: [
           // base

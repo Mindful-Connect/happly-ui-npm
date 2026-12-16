@@ -5,7 +5,7 @@
 import { ReactNode } from 'react';
 
 export type AlertStatus = 'error' | 'warning' | 'success' | 'info' | 'feature';
-export type AlertStyle = 'filled' | 'light' | 'lighter' | 'outline';
+export type AlertStyle = 'filled' | 'light' | 'lighter' | 'outline-solid';
 export type AlertSize = 'xs' | 'sm' | 'md';
 
 export type AlertVariant =
@@ -30,6 +30,8 @@ export type AlertVariant =
   | 'featureLighter'
   | 'featureOutline'
   | 'infoPrimaryFilled'
+  | 'infoPrimaryLight'
+  | 'infoPrimaryLighter'
   | 'infoDarkFilled';
 
 export class AlertModel {

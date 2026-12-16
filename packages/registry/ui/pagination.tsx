@@ -37,6 +37,7 @@ export const paginationVariants = tv({
         root: 'gap-2',
         item: [
           // base
+          // #CACFD8 edge, like the other controls (HW-756 U29)
           'h-8 min-w-8 rounded-lg px-1.5 ring-1 ring-inset ring-stroke-soft-200',
           // hover
           'hover:bg-bg-weak-50 hover:ring-transparent',

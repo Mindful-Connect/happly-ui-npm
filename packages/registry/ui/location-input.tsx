@@ -84,7 +84,11 @@ function resolvePlace(
 
       const streetNumber = get('street_number');
       const route = get('route');
-      const city = get('locality');
+      const city =
+        get('locality') ||
+        get('postal_town') ||
+        get('administrative_area_level_3') ||
+        get('sublocality');
       const region = get('administrative_area_level_1', 'short_name');
       const country = get('country');
       const countryCode = get('country', 'short_name');

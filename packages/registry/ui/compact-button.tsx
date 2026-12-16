@@ -73,8 +73,9 @@ export const compactButtonVariants = tv({
       true: {
         root: 'rounded-full',
       },
+      // 8, not 6: 6 is off the 8/12/16/20/full scale (HW-756 U28).
       false: {
-        root: 'rounded-md',
+        root: 'rounded-lg',
       },
     },
   },

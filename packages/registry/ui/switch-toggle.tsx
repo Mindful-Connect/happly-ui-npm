@@ -91,8 +91,12 @@ const SwitchToggleTrigger = React.forwardRef<
         'text-label-sm text-text-sub-600 relative z-10 h-7 rounded-full px-3 whitespace-nowrap outline-none',
         'flex items-center justify-center gap-1.5',
         'transition-[background-color,color,box-shadow] duration-150 ease-out',
-        // focus
-        'focus-visible:shadow-button-important-focus',
+        // focus — the outline was removed with nothing in its place, so a
+        // keyboard user could not see which option had focus (HW-756 B2).
+        // Same inset ring as the button group; inset because the 4px track
+        // padding leaves no room outside the pill.
+        'focus:outline-none',
+        'focus-visible:ring-stroke-strong-950 focus-visible:ring-2 focus-visible:ring-inset',
         // active
         'data-[state=active]:text-text-strong-950',
         // inactive hover — one step darker than the default weak-50 track

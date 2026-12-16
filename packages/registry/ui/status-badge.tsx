@@ -32,12 +32,22 @@ export const statusBadgeVariants = tv({
       },
       light: {},
     },
+    // `small` is the compact 16px chip (Figma "Status Badge [1.0]"):
+    // 11/12 Inter Medium, 6px sides, 4px gap, and the 16px icon sits flush
+    // instead of being pulled into the padding. `medium` is the original size.
+    size: {
+      small: {
+        root: 'h-4 gap-1 px-1.5 text-[11px]/3 font-medium tracking-[-0.01em]',
+        icon: 'mx-0',
+      },
+      medium: {},
+    },
     rounded: {
       true: {
         root: 'rounded-full',
       },
       false: {
-        root: 'rounded-md',
+        root: 'rounded-lg',
       },
     },
     status: {
@@ -59,26 +69,30 @@ export const statusBadgeVariants = tv({
       },
     },
   },
+  // Light chips set their text in the dark shade of the colour (HW-756
+  // U23): the base shades read at 2.1–3.2:1 on their own tints. Green and
+  // orange take `-dark` (9.8:1 and 8.8:1); red takes `-darker` (4.6:1), which
+  // already passes and stays red. Icons and dots keep the base shade.
   compoundVariants: [
     {
       variant: 'light',
       status: 'completed',
       class: {
-        root: 'bg-success-lighter text-success-base',
+        root: 'bg-success-lighter text-success-dark',
       },
     },
     {
       variant: 'light',
       status: 'pending',
       class: {
-        root: 'bg-warning-lighter text-warning-base',
+        root: 'bg-warning-lighter text-warning-dark',
       },
     },
     {
       variant: 'light',
       status: 'failed',
       class: {
-        root: 'bg-error-lighter text-error-base',
+        root: 'bg-error-lighter text-error-darker',
       },
     },
     {
@@ -92,6 +106,7 @@ export const statusBadgeVariants = tv({
   defaultVariants: {
     status: 'disabled',
     variant: 'stroke',
+    size: 'medium',
     rounded: true,
   },
 });
@@ -105,16 +120,22 @@ type StatusBadgeRootProps = React.HTMLAttributes<HTMLDivElement> &
 
 const StatusBadgeRoot = React.forwardRef<HTMLDivElement, StatusBadgeRootProps>(
   (
-    { asChild, children, variant, status, rounded, className, ...rest },
+    { asChild, children, variant, status, size, rounded, className, ...rest },
     forwardedRef
   ) => {
     const uniqueId = React.useId();
     const Component = asChild ? Slot : 'div';
-    const { root } = statusBadgeVariants({ variant, status, rounded });
+    const { root } = statusBadgeVariants({
+      variant,
+      status,
+      size,
+      rounded,
+    });
 
     const sharedProps: StatusBadgeSharedProps = {
       variant,
       status,
+      size,
     };
 
     const extendedChildren = recursiveCloneChildren(
@@ -141,12 +162,13 @@ StatusBadgeRoot.displayName = STATUS_BADGE_ROOT_NAME;
 function StatusBadgeIcon<T extends React.ElementType = 'div'>({
   variant,
   status,
+  size,
   className,
   as,
   ...rest
 }: PolymorphicComponentProps<T, StatusBadgeSharedProps>) {
   const Component = as || 'div';
-  const { icon } = statusBadgeVariants({ variant, status });
+  const { icon } = statusBadgeVariants({ variant, status, size });
 
   // Decorative by default — the status word beside it carries the meaning.
   return (
@@ -162,10 +184,11 @@ StatusBadgeIcon.displayName = STATUS_BADGE_ICON_NAME;
 function StatusBadgeDot({
   variant,
   status,
+  size,
   className,
   ...rest
 }: StatusBadgeSharedProps & React.HTMLAttributes<HTMLDivElement>) {
-  const { dot } = statusBadgeVariants({ variant, status });
+  const { dot } = statusBadgeVariants({ variant, status, size });
 
   return <div className={dot({ class: className })} {...rest} />;
 }

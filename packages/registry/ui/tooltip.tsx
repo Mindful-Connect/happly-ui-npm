@@ -31,7 +31,7 @@ export const tooltipVariants = tv({
         arrow: 'rounded-bl-sm',
       },
       small: {
-        content: 'rounded-md px-2.5 py-1 text-paragraph-sm',
+        content: 'rounded-lg px-2.5 py-1 text-paragraph-sm',
         arrow: 'rounded-bl-[3px]',
       },
       medium: {

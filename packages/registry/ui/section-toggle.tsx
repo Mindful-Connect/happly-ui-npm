@@ -156,7 +156,7 @@ function SectionToggleContent({
           }
           className='overflow-hidden'
         >
-          <div className={cn('pt-4', className)} {...rest}>
+          <div className={cn('pt-2', className)} {...rest}>
             {children}
           </div>
         </motion.div>
@@ -189,8 +189,10 @@ function SectionToggle({
   headerClassName,
   ...rest
 }: SectionToggleComposedProps) {
+  // The switch is named by the visible title and described by the text under
+  // it; a bare Radix switch announces only "switch, off" (design QA round 1).
   const titleId = React.useId();
-
+  const descriptionId = React.useId();
   return (
     <SectionToggleRoot open={open} className={className} {...rest}>
       <SectionToggleHeader
@@ -201,7 +203,9 @@ function SectionToggle({
         <SectionToggleTextGroup>
           <SectionToggleTitle id={titleId}>{title}</SectionToggleTitle>
           {description && (
-            <SectionToggleDescription>{description}</SectionToggleDescription>
+            <SectionToggleDescription id={descriptionId}>
+              {description}
+            </SectionToggleDescription>
           )}
         </SectionToggleTextGroup>
         {/* Stop propagation to prevent Radix Switch's hidden input
@@ -209,9 +213,10 @@ function SectionToggle({
         <div onClick={(e) => e.stopPropagation()}>
           <SwitchRoot
             variant='neutral'
+            aria-labelledby={titleId}
+            aria-describedby={description ? descriptionId : undefined}
             checked={open}
             onCheckedChange={onOpenChange}
-            aria-labelledby={titleId}
           />
         </div>
       </SectionToggleHeader>

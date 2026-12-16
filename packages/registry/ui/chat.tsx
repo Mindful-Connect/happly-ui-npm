@@ -555,8 +555,9 @@ const ChatInput = React.forwardRef<HTMLTextAreaElement, ChatInputProps>(
       <div
         className={cn(
           'bg-bg-white-0 flex w-full items-end gap-2 rounded-2xl p-2',
+          // #CACFD8 edge, like the other fields (HW-756 U29)
           'shadow-regular-xs ring-stroke-soft-200 ring-1 ring-inset',
-          'has-[textarea:focus-visible]:shadow-button-important-focus has-[textarea:focus-visible]:ring-stroke-sub-300',
+          'has-[textarea:focus-visible]:shadow-button-important-focus has-[textarea:focus-visible]:ring-stroke-strong-950',
           'has-[textarea:disabled]:bg-bg-weak-50 has-[textarea:disabled]:ring-transparent',
           containerClassName
         )}
