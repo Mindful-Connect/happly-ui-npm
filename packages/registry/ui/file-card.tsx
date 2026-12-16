@@ -316,7 +316,7 @@ const FileCardProgress = React.forwardRef<
       {...rest}
     >
       <div
-        className='bg-information-base h-full rounded-full transition-[width] duration-300 ease-out'
+        className='bg-primary-base h-full rounded-full transition-[width] duration-300 ease-out'
         style={{ width: `${(safeValue / max) * 100}%` }}
         role='progressbar'
         aria-label='Upload progress'
