@@ -60,20 +60,25 @@ export type HBuddyControls = {
 };
 
 type Bus = {
-  /** H's root element, for its on-screen centre; null when unmounted. */
+  /** H's root element, for its on-screen centre; null when unmounted. With
+   *  more than one H, the newest. */
   getAnchor: () => HTMLElement | null;
-  setAnchor: (el: HTMLElement | null) => void;
+  /** Register a root; returns its removal. */
+  addAnchor: (el: HTMLElement) => () => void;
   subscribe: (fn: (event: HBuddyEvent) => void) => () => void;
   emit: (event: HBuddyEvent) => void;
 };
 
 const makeBus = (): Bus => {
   const fns = new Set<(event: HBuddyEvent) => void>();
-  let anchor: HTMLElement | null = null;
+  let anchors: HTMLElement[] = [];
   return {
-    getAnchor: () => anchor,
-    setAnchor: (el) => {
-      anchor = el;
+    getAnchor: () => anchors[anchors.length - 1] ?? null,
+    addAnchor: (el) => {
+      anchors.push(el);
+      return () => {
+        anchors = anchors.filter((a) => a !== el);
+      };
     },
     subscribe: (fn) => {
       fns.add(fn);
@@ -269,11 +274,7 @@ function HBuddyRoot({
 
   // Others (a backdrop) read H's centre from here.
   useIsoLayoutEffect(() => {
-    const el = root.current;
-    bus.setAnchor(el);
-    return () => {
-      if (bus.getAnchor() === el) bus.setAnchor(null);
-    };
+    if (root.current) return bus.addAnchor(root.current);
   }, [bus]);
 
   React.useEffect(() => {

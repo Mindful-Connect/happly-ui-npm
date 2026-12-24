@@ -136,14 +136,6 @@ export type HBuddyHandle = {
   destroy: () => void;
 };
 
-/** A password, one-time code or card field: H looks away and never reacts
- *  to its keystrokes, so it can't give away a secret's length. */
-export const isSensitive = (el: Element | null) =>
-  el instanceof HTMLInputElement &&
-  (el.type === 'password' ||
-    /one-time-code|cc-|new-password|current-password/.test(el.autocomplete) ||
-    el.closest('[data-h-sensitive]') !== null);
-
 const isField = (
   el: Element | null
 ): el is HTMLInputElement | HTMLTextAreaElement =>
@@ -152,6 +144,31 @@ const isField = (
     !['checkbox', 'radio', 'button', 'submit', 'range', 'hidden'].includes(
       el.type
     ));
+
+/** One box of a code field. Only the first box is marked `one-time-code`. */
+const isCodeBox = (el: HTMLInputElement) =>
+  el.inputMode === 'numeric' &&
+  !!el.parentElement?.parentElement?.querySelector(
+    'input[autocomplete="one-time-code"]'
+  );
+
+/** A password, one-time code or card field, or anything typed inside
+ *  `data-h-sensitive`: H looks away and never reacts to its keystrokes, so it
+ *  can't give away a secret's length. */
+export const isSensitive = (el: Element | null) => {
+  if (!el) return false;
+  const typed =
+    isField(el) || (el instanceof HTMLElement && el.isContentEditable);
+  return (
+    (typed && el.closest('[data-h-sensitive]') !== null) ||
+    (el instanceof HTMLInputElement &&
+      (el.type === 'password' ||
+        /one-time-code|cc-|new-password|current-password/.test(
+          el.autocomplete
+        ) ||
+        isCodeBox(el)))
+  );
+};
 
 /** Where an event really happened, also inside an open shadow root. */
 const targetOf = (ev: Event) => {
@@ -164,8 +181,8 @@ const targetOf = (ev: Event) => {
 export const isReadableTyping = (ev: Event) => {
   const el = targetOf(ev);
   return (
-    (isField(el) && !isSensitive(el)) ||
-    (el instanceof HTMLElement && el.isContentEditable)
+    !isSensitive(el) &&
+    (isField(el) || (el instanceof HTMLElement && el.isContentEditable))
   );
 };
 
@@ -434,9 +451,10 @@ export function startHBuddy(
   const ctxToward = (target?: Element | null): Ctx => {
     const r = root.getBoundingClientRect();
     const p = target?.getBoundingClientRect();
-    const at = p
-      ? { x: p.left + p.width / 2, y: p.top + p.height / 2 }
-      : look.pointer;
+    const at =
+      p && (p.width || p.height)
+        ? { x: p.left + p.width / 2, y: p.top + p.height / 2 }
+        : look.pointer;
     if (!at) return { side: 1, you: [0, 0] };
     const dx = at.x - (r.left + r.width / 2);
     const dy = at.y - (r.top + r.height / 2);
@@ -651,14 +669,24 @@ export function startHBuddy(
     const greet = memory
       ? greetingFor(Number(memory.get('lastSeen')) || null, Date.now())
       : null;
-    memory?.set('lastSeen', String(Date.now()));
+    const seen = () => memory?.set('lastSeen', String(Date.now()));
     if (greet === 'welcome' && !motionQuery?.matches) {
       // rises into place from a little below, looking up
       e.ch.by.snap(10);
       e.ch.pitch.snap(0.45);
       e.ch.sy.snap(0.94);
     }
-    if (greet) timers.push(window.setTimeout(() => playMoment(greet), 250));
+    // Seen only once greeted: a restart before that greets again.
+    if (greet) {
+      timers.push(
+        window.setTimeout(() => {
+          seen();
+          playMoment(greet);
+        }, 250)
+      );
+    } else {
+      seen();
+    }
     const field = greet !== 'welcome' ? memory?.get('lastField') : null;
     if (field) {
       timers.push(
@@ -792,7 +820,7 @@ export function startHBuddy(
           document.querySelectorAll<HTMLInputElement>(
             'input[required], input[aria-required="true"]'
           )
-        ).find((el) => !el.value) ??
+        ).find((el) => !el.value && el.getClientRects().length > 0) ??
         document.querySelector('form button[type="submit"]:not([disabled])');
       if (next) playMoment('hint', next);
     }
