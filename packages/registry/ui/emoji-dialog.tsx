@@ -173,7 +173,7 @@ const EmojiDialogOverlay = React.forwardRef<
     ref={forwardedRef}
     className={cn(
       // base
-      'bg-overlay fixed inset-0 z-50 flex flex-col items-center justify-center overflow-y-auto overscroll-contain p-4 backdrop-blur-[10px]',
+      'bg-overlay fixed inset-0 z-50 flex flex-col items-center overflow-y-auto overscroll-contain p-4 backdrop-blur-[10px]',
       // animation
       'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
       className
@@ -219,9 +219,11 @@ const EmojiDialogContent = React.forwardRef<
             // Same shell as Modal (HW-756 U39): aria-modal, radius 16.
             aria-modal='true'
             className={cn(
-              // base
-              'relative flex w-[calc(100%-2rem)] max-w-[526px] flex-col gap-8 sm:w-full',
-              'border-stroke-soft-200 bg-bg-white-0 shadow-regular-md overflow-hidden rounded-2xl border p-10',
+              // base — never shrinks: on a short screen the overlay scrolls, and
+              // a shrunk window would cut its own buttons off. Auto margins
+              // centre it and, unlike `justify-center`, keep its top reachable.
+              'relative my-auto flex w-full max-w-[526px] shrink-0 flex-col gap-8',
+              'border-stroke-soft-200 bg-bg-white-0 shadow-regular-md overflow-hidden rounded-2xl border p-10 max-sm:gap-6 max-sm:px-6 max-sm:pb-6',
               // animation — enter 200ms, exit 150ms (softer and shorter on the
               // way out, matching Drawer). The staged framer-motion entrance of
               // the contents starts once this container has landed.
@@ -239,7 +241,7 @@ const EmojiDialogContent = React.forwardRef<
             {showClose && (
               <DialogPrimitive.Close
                 className={cn(
-                  'absolute top-[34px] right-[34px] z-10',
+                  'absolute top-[34px] right-[34px] z-10 max-sm:top-4 max-sm:right-4',
                   'flex h-8 w-8 items-center justify-center rounded-full',
                   'bg-bg-weak-50 text-text-sub-600',
                   'hover:text-text-strong-950 hover:bg-bg-soft-200 transition-[background-color,color,box-shadow] duration-150 ease-out',
@@ -302,6 +304,10 @@ EmojiDialogHeader.displayName = 'EmojiDialogHeader';
 
 // --- Footer ---
 
+// Long French labels wrap inside their button on a phone.
+const phoneButtons =
+  'max-sm:[&>button]:h-auto max-sm:[&>button]:min-h-10 max-sm:[&>button]:whitespace-normal max-sm:[&>button]:py-2';
+
 function EmojiDialogFooter({
   className,
   children,
@@ -313,7 +319,8 @@ function EmojiDialogFooter({
     return (
       <div
         className={cn(
-          'relative z-10 flex w-full flex-col-reverse gap-4 sm:flex-row sm:[&>*]:flex-1',
+          'relative z-10 flex w-full flex-col-reverse gap-3 sm:flex-row sm:gap-4 sm:[&>*]:flex-1',
+          phoneButtons,
           className
         )}
         {...rest}
@@ -329,7 +336,8 @@ function EmojiDialogFooter({
       animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
       transition={{ delay: ENTER_DELAY.footer, ...entrySpring }}
       className={cn(
-        'relative z-10 flex w-full flex-col-reverse gap-4 sm:flex-row sm:[&>*]:flex-1',
+        'relative z-10 flex w-full flex-col-reverse gap-3 sm:flex-row sm:gap-4 sm:[&>*]:flex-1',
+        phoneButtons,
         className
       )}
     >
@@ -848,11 +856,17 @@ const EmojiDialogBubble = React.forwardRef<
 >(({ className, children, icon, variant = 'secondary' }, forwardedRef) => {
   const { disableAnimations } = useAnimationContext();
 
+  // On a phone the tilted bubble has to end before the edge of the window, so a
+  // long line wraps. It grows upwards from its tail, clear of the face below.
+  // Wider screens keep it on one line.
+  const phoneClass =
+    'max-sm:top-auto max-sm:bottom-[141px] max-sm:left-[30%] max-sm:w-max max-sm:max-w-[calc(70%+4px)]';
+
   const bubbleContent = (
     <>
       <div
         className={cn(
-          'text-label-xs flex items-center gap-2 rounded-full py-1 pr-3 pl-1 whitespace-nowrap',
+          'text-label-xs flex items-center gap-2 rounded-[20px] py-1 pr-3 pl-1 text-balance sm:whitespace-nowrap',
           'shadow-[0_4px_15px_var(--color-black-alpha-10)]',
           bubbleVariants({ variant })
         )}
@@ -884,6 +898,7 @@ const EmojiDialogBubble = React.forwardRef<
         ref={forwardedRef}
         className={cn(
           'absolute top-[17px] left-[38%] origin-bottom-left rotate-[18.286deg]',
+          phoneClass,
           className
         )}
       >
@@ -908,6 +923,7 @@ const EmojiDialogBubble = React.forwardRef<
       }}
       className={cn(
         'absolute top-[17px] left-[38%] origin-bottom-left',
+        phoneClass,
         className
       )}
     >
