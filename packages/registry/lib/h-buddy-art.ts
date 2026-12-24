@@ -177,10 +177,12 @@ export function hBuddyMarkup({ uid, size, medallion }: HBuddyMarkupOptions) {
   const plateEdge = medallion
     ? `<span style="pointer-events:none;position:absolute;inset:0;border-radius:9999px;box-shadow:inset 0px ${-1.5 * k}px ${1.5 * k}px ${-0.75 * k}px rgba(14,18,27,0.06)"></span>`
     : '';
-  return `<span data-h-part="body" style="position:relative;display:flex;width:100%;height:100%;align-items:center;justify-content:center;transform-origin:50% 85%;will-change:transform${plate}">
+  const markup = `<span data-h-part="body" style="position:relative;display:flex;width:100%;height:100%;align-items:center;justify-content:center;transform-origin:50% 85%;will-change:transform${plate}">
 <span data-h-part="art" style="position:relative;display:block;flex-shrink:0;width:${size}px;height:${size}px;overflow:hidden;border-radius:9999px">
 ${orb(uid, size)}
 <span data-h-part="tint" style="pointer-events:none;position:absolute;inset:0;opacity:0;mix-blend-mode:color"></span>
 ${eyes(uid)}
 </span>${plateEdge}</span>`;
+  // No gaps between tags: where the page keeps white space they'd become lines.
+  return markup.replace(/>\s+</g, '><');
 }

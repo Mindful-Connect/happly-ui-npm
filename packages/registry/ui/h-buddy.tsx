@@ -13,7 +13,7 @@ import * as React from 'react';
 
 import { hBuddyBox, hBuddyMarkup } from '@/lib/h-buddy-art';
 import {
-  isSensitive,
+  isReadableTyping,
   startHBuddy,
   type HBuddyEvent,
   type HBuddyHandle,
@@ -154,9 +154,7 @@ function HBuddyProvider({
   React.useEffect(() => {
     if (base !== 'idle') return;
     const onInput = (ev: Event) => {
-      if (!isSensitive(ev.target as Element | null)) {
-        controls.pulse('listening', 1400);
-      }
+      if (isReadableTyping(ev)) controls.pulse('listening', 1400);
     };
     document.addEventListener('input', onInput, true);
     return () => document.removeEventListener('input', onInput, true);
@@ -212,8 +210,8 @@ type HBuddyRootProps = Omit<
   /** Notice the page: long-text and sensitive fields, dialogs, the pointer
    *  leaving, nobody around, being stuck. For a page where H is the host. */
   aware?: boolean;
-  /** Greet first visits and returns. Needs `aware`; keep the object stable.
-   *  Without it nothing is stored. */
+  /** Greet first visits and returns. Needs `aware`. Without it nothing is
+   *  stored. */
   memory?: HBuddyMemory;
   /** H reached a lasting success, once per mount (confetti goes here). */
   onSuccess?: (root: HTMLElement) => void;
@@ -246,6 +244,9 @@ function HBuddyRoot({
   );
   const box = hBuddyBox(size, medallion);
 
+  const succeeded = React.useRef(false);
+  const remembers = memory !== undefined;
+
   const live = {
     state: state ?? signal.state,
     pulsed: state === undefined && signal.pulsed,
@@ -253,12 +254,17 @@ function HBuddyRoot({
     brand: signal.brand,
     warmth: signal.warmth,
     lookAt,
-    onSuccess,
+    // The engine restarts with a new size; the win is still the same one.
+    onSuccess: (el: HTMLElement) => {
+      if (succeeded.current) return;
+      succeeded.current = true;
+      onSuccess?.(el);
+    },
     onEvent: bus.emit,
   };
-  const latest = React.useRef(live);
+  const latest = React.useRef({ live, memory });
   useIsoLayoutEffect(() => {
-    latest.current = live;
+    latest.current = { live, memory };
   });
 
   // Others (a backdrop) read H's centre from here.
@@ -273,17 +279,22 @@ function HBuddyRoot({
   React.useEffect(() => {
     if (!root.current) return;
     const h = startHBuddy(root.current, {
-      ...latest.current,
+      ...latest.current.live,
       size,
       aware,
-      memory,
+      memory: remembers
+        ? {
+            get: (key) => latest.current.memory?.get(key) ?? null,
+            set: (key, value) => latest.current.memory?.set(key, value),
+          }
+        : undefined,
     });
     handle.current = h;
     return () => {
       h.destroy();
       handle.current = null;
     };
-  }, [html, size, aware, memory]);
+  }, [html, size, aware, remembers]);
 
   // Every render: cheap, and H always has the latest callbacks and target.
   React.useEffect(() => {

@@ -15,13 +15,17 @@
 //   h.moment('proud');
 //   h.destroy();
 //
-// On its own H shows the state it is given, blinks, follows the pointer and
-// the caret, and reacts to being hovered and clicked. With `aware` it also
-// notices the page: a long-text field (focus), a sensitive field (eyes shut),
+// On its own H shows the state it is given, blinks, follows the pointer,
+// and reacts to being hovered and clicked. With `aware` it also notices the
+// page: the caret (reads along), a long-text field (focus), a sensitive field (eyes shut),
 // the pointer leaving (looks for you), nobody around (sleeps), a dialog (steps
 // aside), a destructive button (flinches), being stuck (hints at the next
 // field), late hours (drowsy). Every state, reaction and moment blends through
 // h-buddy-pose, so nothing ever jumps.
+//
+// Marks for `aware`: data-h-flinch on a destructive control, data-h-sensitive
+// around fields H must look away from (password, code and card fields are
+// recognised without it).
 //
 // H is decorative and hidden from assistive tech: the text beside it must say
 // the same thing. Reduced motion: postures land at once; no reactions, moments
@@ -98,8 +102,8 @@ export type HBuddyLiveOptions = {
   pulsed?: boolean;
   /** A lasting posture that wins over `state`. */
   mode?: HBuddyMode | null;
-  /** What H is talking about. Without it H follows the pointer, the caret or
-   *  the state's own gaze. */
+  /** What H is talking about. Without it H follows the pointer or the state's
+   *  own gaze. */
   lookAt?: HBuddyLookAt | null;
   /** Brand colour to tint toward (hex). */
   brand?: string | null;
@@ -132,6 +136,53 @@ export type HBuddyHandle = {
   destroy: () => void;
 };
 
+/** A password, one-time code or card field: H looks away and never reacts
+ *  to its keystrokes, so it can't give away a secret's length. */
+export const isSensitive = (el: Element | null) =>
+  el instanceof HTMLInputElement &&
+  (el.type === 'password' ||
+    /one-time-code|cc-|new-password|current-password/.test(el.autocomplete) ||
+    el.closest('[data-h-sensitive]') !== null);
+
+const isField = (
+  el: Element | null
+): el is HTMLInputElement | HTMLTextAreaElement =>
+  el instanceof HTMLTextAreaElement ||
+  (el instanceof HTMLInputElement &&
+    !['checkbox', 'radio', 'button', 'submit', 'range', 'hidden'].includes(
+      el.type
+    ));
+
+/** Where an event really happened, also inside an open shadow root. */
+const targetOf = (ev: Event) => {
+  const el = ev.composedPath()[0];
+  return el instanceof Element ? el : null;
+};
+
+/** Typing H may react to. A field H can't see into (a closed shadow root)
+ *  doesn't count: it could be a password. */
+export const isReadableTyping = (ev: Event) => {
+  const el = targetOf(ev);
+  return (
+    (isField(el) && !isSensitive(el)) ||
+    (el instanceof HTMLElement && el.isContentEditable)
+  );
+};
+
+const focusedElement = () => {
+  let el = document.activeElement;
+  while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+  return el;
+};
+
+/** `into` with the options that were really given. */
+const assignGiven = <T extends object>(into: T, given: Partial<T>) => {
+  for (const key in given) {
+    if (given[key] !== undefined) into[key] = given[key] as T[typeof key];
+  }
+  return into;
+};
+
 type Layer = { def: StateDef; t0: number; w: Spring };
 type Active = { r: Reaction; t0: number; ctx: Ctx; rel: number | null };
 type Cue = { f: NonNullable<StateDef['cue']>; t0: number; sign: number };
@@ -139,21 +190,12 @@ type Cue = { f: NonNullable<StateDef['cue']>; t0: number; sign: number };
 const SLEEP_AFTER_MS = 45_000;
 const HINT_AFTER_MS = 15_000;
 
-/** A password, one-time code or card field: H looks away and never reacts
- *  to its keystrokes, so it can't give away a secret's length. */
-export const isSensitive = (el: Element | null) =>
-  el instanceof HTMLInputElement &&
-  (el.type === 'password' ||
-    /one-time-code|cc-|new-password|current-password/.test(el.autocomplete) ||
-    el.closest('[data-orb-sensitive]') !== null);
-
 // ── page-level pointer and caret ──────────────────────────────────────────
 type Pt = { x: number; y: number; at: number };
 const look: { pointer: Pt | null; caret: Pt | null } = {
   pointer: null,
   caret: null,
 };
-let trackers = 0;
 let measureCtx: CanvasRenderingContext2D | null = null;
 
 function caretPoint(el: HTMLInputElement | HTMLTextAreaElement): Pt {
@@ -179,50 +221,58 @@ function caretPoint(el: HTMLInputElement | HTMLTextAreaElement): Pt {
   return { x, y: r.top + r.height / 2, at: performance.now() };
 }
 
-const isField = (
-  el: Element | null
-): el is HTMLInputElement | HTMLTextAreaElement =>
-  el instanceof HTMLTextAreaElement ||
-  (el instanceof HTMLInputElement &&
-    !['checkbox', 'radio', 'button', 'submit', 'range', 'hidden'].includes(
-      el.type
-    ));
-
 const signature = (v: string) => {
   let h = v.length;
   for (let i = 0; i < v.length; i++) h = (h * 31 + v.charCodeAt(i)) | 0;
   return h;
 };
 
-function startTracking() {
-  trackers += 1;
-  if (trackers > 1) return () => void (trackers -= 1);
+/** Page listeners that every H shares: on with the first, off with the last. */
+function shared(start: () => () => void) {
+  let users = 0;
+  let stop = () => {};
+  return () => {
+    users += 1;
+    if (users === 1) stop = start();
+    let released = false;
+    return () => {
+      if (released) return;
+      released = true;
+      users -= 1;
+      if (users === 0) stop();
+    };
+  };
+}
+
+const trackPointer = shared(() => {
   const onMove = (e: PointerEvent) =>
     (look.pointer = { x: e.clientX, y: e.clientY, at: performance.now() });
+  window.addEventListener('pointermove', onMove, { passive: true });
+  return () => window.removeEventListener('pointermove', onMove);
+});
+
+const trackCaret = shared(() => {
   const onCaret = () => {
-    const el = document.activeElement;
+    const el = focusedElement();
     // Never measure a password or code field: its caret would give away the length.
     look.caret = isField(el) && !isSensitive(el) ? caretPoint(el) : null;
   };
   const onBlur = () =>
     window.setTimeout(() => {
-      if (!isField(document.activeElement)) look.caret = null;
+      if (!isField(focusedElement())) look.caret = null;
     }, 0);
-  window.addEventListener('pointermove', onMove, { passive: true });
   document.addEventListener('input', onCaret, true);
   document.addEventListener('focusin', onCaret, true);
   document.addEventListener('selectionchange', onCaret);
   document.addEventListener('focusout', onBlur, true);
   return () => {
-    trackers -= 1;
-    if (trackers > 0) return;
-    window.removeEventListener('pointermove', onMove);
+    look.caret = null;
     document.removeEventListener('input', onCaret, true);
     document.removeEventListener('focusin', onCaret, true);
     document.removeEventListener('selectionchange', onCaret);
     document.removeEventListener('focusout', onBlur, true);
   };
-}
+});
 
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 type Engine = {
@@ -346,10 +396,10 @@ export function startHBuddy(
   }: Omit<HBuddyOptions, 'medallion'> = {}
 ): HBuddyHandle {
   const e = createEngine();
-  const live: HBuddyLiveOptions & { state: HBuddyMood } = {
-    state: 'idle',
-    ...initial,
-  };
+  const live = assignGiven<HBuddyLiveOptions & { state: HBuddyMood }>(
+    { state: 'idle' },
+    initial
+  );
   const scale = size / H_BUDDY_BASE;
   const eyeScale = eyeScaleFor(size);
   const stops: (() => void)[] = [];
@@ -457,15 +507,19 @@ export function startHBuddy(
       e.thanksAt = t;
       playMoment('thanks');
     };
+    // Nothing about typing in a password or code field may show, not even that
+    // a key was pressed.
+    const onKey = (ev: Event) => {
+      if (!isSensitive(targetOf(ev))) activity();
+    };
     const onInput = (ev: Event) => {
+      if (!isReadableTyping(ev)) return;
       activity();
       // Typing means the member is here, wherever the mouse went.
       e.pointerOut = false;
       const t = now();
-      // Never time keystrokes in a password or code field.
-      if (isSensitive(ev.target as Element | null)) return;
       e.keyTimes = [...e.keyTimes.filter((k) => t - k < 4000), t].slice(-7);
-      const el = ev.target as HTMLInputElement | null;
+      const el = targetOf(ev) as HTMLInputElement | null;
       // a curious tilt at the company name, once
       if (
         !e.curiousDone &&
@@ -491,10 +545,12 @@ export function startHBuddy(
     };
     const thanked = new WeakMap<Element, number>();
     const onFocusOut = (ev: FocusEvent) => {
-      const el = ev.target as Element | null;
+      const el = targetOf(ev);
       if (!el) return;
+      if (isSensitive(el)) e.lastActivity = now();
       // a couple of mistakes: H shows it's on your side
       window.setTimeout(() => {
+        if (stopped) return;
         if (el.getAttribute('aria-invalid') === 'true') {
           e.errors += 1;
           if (e.errors === 2 || (e.errors > 2 && e.errors % 3 === 2))
@@ -512,7 +568,7 @@ export function startHBuddy(
       // leans back from a destructive button
       const t = now();
       if (ev.pointerType !== 'mouse' || t - e.flinchAt < 2500) return;
-      if ((ev.target as Element | null)?.closest?.('[data-orb-flinch]')) {
+      if ((ev.target as Element | null)?.closest?.('[data-h-flinch]')) {
         e.flinchAt = t;
         playMoment('flinch');
       }
@@ -576,7 +632,7 @@ export function startHBuddy(
 
     window.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('mouseout', onOut);
-    document.addEventListener('keydown', activity, true);
+    document.addEventListener('keydown', onKey, true);
     document.addEventListener('touchstart', activity, { passive: true });
     document.addEventListener('input', onInput, true);
     document.addEventListener('change', onChange, true);
@@ -628,7 +684,7 @@ export function startHBuddy(
       e.checkDialog = null;
       window.removeEventListener('pointermove', onMove);
       document.removeEventListener('mouseout', onOut);
-      document.removeEventListener('keydown', activity, true);
+      document.removeEventListener('keydown', onKey, true);
       document.removeEventListener('touchstart', activity);
       document.removeEventListener('input', onInput, true);
       document.removeEventListener('change', onChange, true);
@@ -692,18 +748,26 @@ export function startHBuddy(
       e.rect = root.getBoundingClientRect();
       const lookEl =
         lookAt && !isDirection(lookAt) ? lookElement(lookAt) : null;
-      e.lookRect = lookEl?.getBoundingClientRect() ?? null;
+      // Hidden or gone: nothing to look at.
+      const at = lookEl?.getBoundingClientRect();
+      e.lookRect = at && (at.width || at.height) ? at : null;
     }
     const r = e.rect;
     const cx = r ? r.left + r.width / 2 : 0;
     const cy = r ? r.top + r.height / 2 : 0;
-    const focused = document.activeElement;
+    const focused = aware ? focusedElement() : null;
 
     // which state: the app's, or one H picked for itself
     const resting = ext === 'idle' || ext === 'listening' || ext === 'speaking';
     const calm = aware && resting;
-    if (calm && !red && now - e.lastActivity > SLEEP_AFTER_MS)
+    if (
+      calm &&
+      !red &&
+      !isSensitive(focused) &&
+      now - e.lastActivity > SLEEP_AFTER_MS
+    ) {
       e.sleeping = true;
+    }
     let s: HBuddyMood = ext;
     if (mode) s = mode;
     else if (e.dialog) s = 'aside';
@@ -791,7 +855,7 @@ export function startHBuddy(
       // writing picks up from where the eyes already are
       if (gazeMode === 'write') e.writeX = clamp(e.gx.x, -0.8, 0.8);
     }
-    const caret = look.caret;
+    const caret = aware ? look.caret : null;
     const typing =
       !!caret && now - caret.at < 6000 && (resting || st === 'focus');
     let g: [number, number];
@@ -864,7 +928,7 @@ export function startHBuddy(
       target.pitch += e.gy.x * follow.pitch;
     }
 
-    // blinks: every 2.6–5.8s (23. in step with the typing), sometimes twice
+    // blinks: every 2.6–5.8s (in step with the typing), sometimes twice
     let blink = 0;
     if (!red && st !== 'sleep' && st !== 'shy') {
       if (now > e.nextBlink) {
@@ -1013,14 +1077,14 @@ export function startHBuddy(
     body?.removeEventListener('click', onClick);
     motionQuery?.removeEventListener('change', wake);
     io?.disconnect();
-  }, startTracking());
-  if (aware) stops.push(noticePage());
+  }, trackPointer());
+  if (aware) stops.push(trackCaret(), noticePage());
   onTold();
   wake();
 
   return {
     set(options) {
-      Object.assign(live, options);
+      assignGiven(live, options);
       e.rectDirty = true;
       onTold();
       // Even off screen, one frame enters the new state and says so.

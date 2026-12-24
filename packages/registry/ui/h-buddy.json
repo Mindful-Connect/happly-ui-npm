@@ -80,7 +80,7 @@
             "name": "aware",
             "type": "boolean",
             "default": "false",
-            "description": "Notice the page by itself: long-text and sensitive fields, dialogs, the pointer leaving, nobody around, being stuck on a step."
+            "description": "Notice the page by itself: the caret, long-text and sensitive fields, dialogs, the pointer leaving, nobody around, being stuck on a step. H flinches from a control marked data-h-flinch and looks away from fields inside data-h-sensitive; password, code and card fields need no mark."
           },
           {
             "name": "memory",
@@ -96,7 +96,7 @@
       },
       {
         "name": "HBuddy.Provider",
-        "description": "Lets a flow talk to H without passing props down. While its state is idle, typing makes H listen.",
+        "description": "Lets a flow talk to H without passing props down. While its state is idle, typing makes H listen, except in password, code and card fields.",
         "props": [
           {
             "name": "state",
