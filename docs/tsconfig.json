@@ -36,6 +36,7 @@
       "@/lib/h-buddy-pose": ["../packages/registry/lib/h-buddy-pose"],
       "@/lib/h-buddy-art": ["../packages/registry/lib/h-buddy-art"],
       "@/lib/h-buddy-engine": ["../packages/registry/lib/h-buddy-engine"],
+      "@/lib/h-mark-art": ["../packages/registry/lib/h-mark-art"],
       "@/hooks/*": ["../packages/registry/hooks/*"],
       "@/*": ["./src/*"]
     }

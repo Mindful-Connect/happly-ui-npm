@@ -250,6 +250,12 @@
       "description": "H, the Happly assistant character: a glass orb with two eyes whose face shows what the assistant is doing. For Happly products only, not covered by the MIT licence. Uses namespace exports: HBuddy.Root, HBuddy.Provider."
     },
     {
+      "name": "h-mark",
+      "type": "registry:ui",
+      "title": "H Mark",
+      "description": "H as a small, still mark for AI buttons and labels, in colour or one colour. For Happly products only, not covered by the MIT licence. Uses namespace exports: HMark.Root."
+    },
+    {
       "name": "happly-ui-utils",
       "type": "registry:lib",
       "title": "Happly UI Utils",

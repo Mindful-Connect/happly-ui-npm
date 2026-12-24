@@ -402,7 +402,7 @@ To add live preview support for a new component:
 
 MIT License - see the [LICENSE](LICENSE) file for details.
 
-H Buddy (`h-buddy`) is the exception: the character and its code are part of the Happly brand, for Happly products only, and are not covered by the MIT licence.
+H Buddy (`h-buddy`, `h-mark`) is the exception: the character and its code are part of the Happly brand, for Happly products only, and are not covered by the MIT licence.
 
 ## Acknowledgements
 
