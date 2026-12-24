@@ -268,8 +268,14 @@ const AvatarImage = React.forwardRef<HTMLImageElement, AvatarImageProps>(
 
     if (!asChild && (!src || failedSrc === src)) {
       if (placeholder) return <>{placeholder}</>;
+      // The artwork stands in for the photo, so it keeps the photo's name.
       return (
-        <AvatarImage asChild>
+        <AvatarImage
+          asChild
+          role={alt ? 'img' : undefined}
+          aria-label={alt || undefined}
+          aria-hidden={alt ? undefined : true}
+        >
           {placeholderType === 'company' ? (
             <IconEmptyCompany />
           ) : (

@@ -216,8 +216,6 @@ const EmojiDialogContent = React.forwardRef<
         <EmojiDialogOverlay>
           <DialogPrimitive.Content
             ref={forwardedRef}
-            // Same shell as Modal (HW-756 U39): aria-modal, radius 16.
-            aria-modal='true'
             className={cn(
               // base
               'relative flex w-[calc(100%-2rem)] max-w-[526px] flex-col gap-8 sm:w-full',
@@ -390,8 +388,7 @@ EmojiDialogDescription.displayName = 'EmojiDialogDescription';
 
 // --- Background ---
 
-interface EmojiDialogBackgroundProps
-  extends React.HTMLAttributes<HTMLDivElement> {
+interface EmojiDialogBackgroundProps extends React.HTMLAttributes<HTMLDivElement> {
   opacity?: number;
 }
 
@@ -706,8 +703,7 @@ function FloatingMemoji({
 
 // --- Emoji Area ---
 
-interface EmojiDialogEmojiAreaProps
-  extends React.HTMLAttributes<HTMLDivElement> {
+interface EmojiDialogEmojiAreaProps extends React.HTMLAttributes<HTMLDivElement> {
   customContent?: boolean;
   memoji?: MemojiConfig;
   floatingMemojis?: boolean;
@@ -836,7 +832,8 @@ const bubbleVariants = tv({
 type BubbleVariant = 'secondary' | 'warning' | 'danger';
 
 interface EmojiDialogBubbleProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'>,
+  extends
+    Omit<React.HTMLAttributes<HTMLDivElement>, 'children'>,
     VariantProps<typeof bubbleVariants> {
   icon?: React.ReactNode;
   children: React.ReactNode;

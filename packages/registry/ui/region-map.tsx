@@ -177,6 +177,9 @@ function RegionMap({
     if (!container) return;
     let map: MapLibreMap | undefined;
     let cancelled = false;
+    let themeObserver: MutationObserver | undefined;
+    let themeMedia: MediaQueryList | undefined;
+    let syncTheme: (() => void) | undefined;
 
     // Loaded here rather than imported at the top: maplibre-gl touches
     // `window` as it loads, so a static import would break server rendering.
@@ -307,6 +310,49 @@ function RegionMap({
             ],
           },
         });
+
+        // The SVG land follows its CSS variable by itself; canvas paint
+        // cannot. Repaint the markers when a theme class, inline token or
+        // system preference changes, without rebuilding the map or its view.
+        syncTheme = () => {
+          const currentActive = color('--color-chart-marker-active');
+          instance.setPaintProperty(
+            'regions-halo',
+            'circle-color',
+            color('--color-chart-marker-halo')
+          );
+          instance.setPaintProperty(
+            HIT_LAYER,
+            'circle-color',
+            color('--color-bg-white-0')
+          );
+          instance.setPaintProperty(HIT_LAYER, 'circle-stroke-color', [
+            'case',
+            ['boolean', ['feature-state', 'hover'], false],
+            currentActive,
+            color('--color-stroke-soft-200'),
+          ]);
+          instance.setPaintProperty('regions-core', 'circle-color', [
+            'case',
+            ['boolean', ['feature-state', 'hover'], false],
+            currentActive,
+            color('--color-chart-marker'),
+          ]);
+        };
+
+        themeObserver = new MutationObserver(() => syncTheme?.());
+        for (
+          let element: HTMLElement | null = container;
+          element;
+          element = element.parentElement
+        ) {
+          themeObserver.observe(element, {
+            attributes: true,
+            attributeFilter: ['class', 'style'],
+          });
+        }
+        themeMedia = window.matchMedia('(prefers-color-scheme: dark)');
+        themeMedia.addEventListener('change', syncTheme);
       });
 
       // Fires for a pan, every frame of a zoom, and a container resize.
@@ -328,15 +374,28 @@ function RegionMap({
 
     return () => {
       cancelled = true;
+      themeObserver?.disconnect();
+      if (themeMedia && syncTheme)
+        themeMedia.removeEventListener('change', syncTheme);
       map?.remove();
       mapRef.current = null;
     };
   }, []);
 
   React.useEffect(() => {
-    const source = mapRef.current?.getSource(SOURCE) as
-      | GeoJSONSource
-      | undefined;
+    const map = mapRef.current;
+    const source = map?.getSource(SOURCE) as GeoJSONSource | undefined;
+    // New points renumber the markers, so an open tooltip or hover would
+    // point at the wrong one.
+    if (hoveredRef.current !== null && source) {
+      map?.setFeatureState(
+        { source: SOURCE, id: hoveredRef.current },
+        { hover: false }
+      );
+    }
+    hoveredRef.current = null;
+    setTooltip(null);
+    if (map) map.getCanvas().style.cursor = '';
     source?.setData(toFeatureCollection(points));
   }, [points]);
 

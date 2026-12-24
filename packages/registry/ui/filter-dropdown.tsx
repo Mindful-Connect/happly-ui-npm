@@ -838,8 +838,15 @@ function FilterDropdownComposed({
    */
   const resetAndApply = (key: string) => {
     reset(key);
-    commitBaseline({ ...selected, [key]: [] });
-    onApply?.({ ...selected, [key]: [] });
+    // From the last applied values, not the draft: unconfirmed ticks in the
+    // other filters stay a draft for Apply.
+    const applied = { ...baseline, [key]: [] };
+    commitBaseline(applied);
+    onApply?.(applied);
+    setApplyStatus((prev) => ({
+      message: applyAnnouncement(applied),
+      nonce: prev.nonce + 1,
+    }));
   };
 
   // Exit route out of a search that matched nothing — keeps the selection.

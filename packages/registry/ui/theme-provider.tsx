@@ -310,7 +310,7 @@ const ThemeProviderRoot = React.forwardRef<
     {
       primaryColor,
       scope = 'scoped',
-      darkMode = 'class',
+      darkMode = 'media',
       style,
       children,
       ...rest

@@ -22,8 +22,7 @@ export const inputVariants = tv({
       'group relative flex w-full overflow-hidden bg-bg-white-0 text-text-strong-950 shadow-regular-xs',
       'transition-[box-shadow] duration-150 ease-out',
       'divide-x divide-stroke-soft-200',
-      // before — the edge is #CACFD8: #EAECF0 is 1.18:1 on white and the
-      // field's edge disappears (HW-756 U29)
+      // before
       'before:absolute before:inset-0 before:ring-1 before:ring-inset before:ring-stroke-soft-200',
       'before:pointer-events-none before:rounded-[inherit]',
       'before:transition-[box-shadow] before:duration-150 before:ease-out',
