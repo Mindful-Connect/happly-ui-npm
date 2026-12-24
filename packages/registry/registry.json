@@ -244,6 +244,12 @@
       "description": "Shared React context for FormField state (hasError, disabled, id, name). Used by input components to auto-read form field state."
     },
     {
+      "name": "h-buddy",
+      "type": "registry:ui",
+      "title": "H Buddy",
+      "description": "H, the Happly assistant character: a glass orb with two eyes whose face shows what the assistant is doing. For Happly products only, not covered by the MIT licence. Uses namespace exports: HBuddy.Root, HBuddy.Provider."
+    },
+    {
       "name": "happly-ui-utils",
       "type": "registry:lib",
       "title": "Happly UI Utils",

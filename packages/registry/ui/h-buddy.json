@@ -1,0 +1,145 @@
+{
+  "$schema": "https://cdn.jsdelivr.net/gh/Mindful-Connect/happly-ui-npm@production/schemas/registry-item.json",
+  "name": "h-buddy",
+  "type": "registry:ui",
+  "title": "H Buddy",
+  "description": "H, the Happly assistant character: a glass orb with two eyes whose face shows what the assistant is doing. For Happly products only, not covered by the MIT licence. Uses namespace exports: HBuddy.Root, HBuddy.Provider.",
+  "dependencies": [],
+  "registryDependencies": ["happly-ui-utils"],
+  "docs": {
+    "lead": "H is the assistant people see. Its face says what is happening right now: listening, thinking, speaking, done, or sorry. H belongs to Happly and is for Happly products only; it is not covered by this repository's MIT licence.",
+    "usage": "import * as HBuddy from \"@/components/ui/h-buddy\"\n\n<HBuddy.Root state=\"thinking\" size={40} />",
+    "examples": [
+      {
+        "title": "States",
+        "description": "Pick the state that is true at this moment. If nothing is, use idle.",
+        "code": "<HBuddy.Root state=\"idle\" />\n<HBuddy.Root state=\"listening\" />\n<HBuddy.Root state=\"thinking\" />\n<HBuddy.Root state=\"speaking\" />\n<HBuddy.Root state=\"success\" />\n<HBuddy.Root state=\"error\" />",
+        "stories": ["States"]
+      },
+      {
+        "title": "Sizes",
+        "description": "Under 44px the eyes grow a little so the face still reads.",
+        "code": "<HBuddy.Root size={28} />\n<HBuddy.Root size={40} />\n<HBuddy.Root size={56} />\n<HBuddy.Root size={72} />",
+        "stories": ["Sizes"]
+      },
+      {
+        "title": "Medallion",
+        "description": "On a coloured or patterned ground, put H on its white medallion.",
+        "code": "<HBuddy.Root medallion />",
+        "stories": ["Medallion"]
+      },
+      {
+        "title": "Moments",
+        "description": "Inside a Provider, any part of a flow can pulse a state or play a one-off.",
+        "code": "const { moment, pulse } = HBuddy.useControls()\n\n<Button.Root onClick={() => moment('proud')}>Proud</Button.Root>\n<Button.Root onClick={() => pulse('success', 1800)}>Success</Button.Root>",
+        "stories": ["Moments"]
+      },
+      {
+        "title": "Looking at something",
+        "description": "Point H at what it is talking about: an element, a ref, or a direction.",
+        "code": "<HBuddy.Root state=\"listening\" lookAt={fieldRef} />",
+        "stories": ["LookAt"]
+      },
+      {
+        "title": "Without React",
+        "description": "The same H for a plain script. It needs no stylesheet, so it also works in a shadow root.",
+        "code": "import { mountHBuddy } from \"@/lib/h-buddy-engine\"\n\nconst h = mountHBuddy(element, { state: 'thinking', size: 40 })\nh.set({ state: 'success' })\nh.moment('proud')\nh.destroy()",
+        "stories": ["WithoutReact"]
+      }
+    ],
+    "api": [
+      {
+        "name": "HBuddy.Root",
+        "description": "H itself. Decorative (aria-hidden): the text beside it must say the same thing. Holds still under prefers-reduced-motion.",
+        "props": [
+          {
+            "name": "state",
+            "type": "'idle' | 'listening' | 'thinking' | 'speaking' | 'success' | 'error' | 'polite' | 'sending' | 'aside' | 'focus' | 'shy' | 'sleep' | 'seek'",
+            "default": "the Provider's state, or 'idle'",
+            "description": "What H is doing."
+          },
+          {
+            "name": "size",
+            "type": "number",
+            "default": "56",
+            "description": "H's diameter in pixels."
+          },
+          {
+            "name": "medallion",
+            "type": "boolean",
+            "default": "false",
+            "description": "Put H on its white medallion. Adds 2/7 to the diameter."
+          },
+          {
+            "name": "lookAt",
+            "type": "Element | RefObject | [number, number] | null",
+            "default": "null",
+            "description": "What H looks at: an element, a ref, or a direction from -1 to 1, right and down."
+          },
+          {
+            "name": "aware",
+            "type": "boolean",
+            "default": "false",
+            "description": "Notice the page by itself: long-text and sensitive fields, dialogs, the pointer leaving, nobody around, being stuck on a step."
+          },
+          {
+            "name": "memory",
+            "type": "{ get, set }",
+            "description": "Greet first visits and returns, kept wherever the app says. Needs aware. Without it nothing is stored."
+          },
+          {
+            "name": "onSuccess",
+            "type": "(root: HTMLElement) => void",
+            "description": "H reached a lasting success, once per mount."
+          }
+        ]
+      },
+      {
+        "name": "HBuddy.Provider",
+        "description": "Lets a flow talk to H without passing props down. While its state is idle, typing makes H listen.",
+        "props": [
+          {
+            "name": "state",
+            "type": "'idle' | 'listening' | 'thinking' | 'speaking' | 'success' | 'error'",
+            "default": "'idle'",
+            "description": "What H does while nothing pulses it."
+          },
+          {
+            "name": "warmth",
+            "type": "number | null",
+            "default": "null",
+            "description": "How complete a profile is, from 0 to 1: H's colours warm up with it."
+          }
+        ]
+      },
+      {
+        "name": "HBuddy.useControls",
+        "description": "Inside a Provider: pulse(state, ms), moment(name), setMode, setBrand and setWarmth. All stable.",
+        "props": []
+      },
+      {
+        "name": "HBuddy.useEvents",
+        "description": "Inside a Provider: run a function on everything H does, so other motion can share its beat. HBuddy.useBus gives H's root element.",
+        "props": []
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "ui/h-buddy.tsx",
+      "type": "registry:ui"
+    },
+    {
+      "path": "lib/h-buddy-pose.ts",
+      "type": "registry:lib"
+    },
+    {
+      "path": "lib/h-buddy-art.ts",
+      "type": "registry:lib"
+    },
+    {
+      "path": "lib/h-buddy-engine.ts",
+      "type": "registry:lib"
+    }
+  ]
+}

@@ -38,6 +38,7 @@ import { default as fileFormatIconMeta, Default as fileFormatIcon_Default, Color
 import { default as fileUploadMeta, Document as fileUpload_Document, Image as fileUpload_Image, Video as fileUpload_Video, Audio as fileUpload_Audio, Archive as fileUpload_Archive, Attachment as fileUpload_Attachment, CustomOverrides as fileUpload_CustomOverrides, Dragging as fileUpload_Dragging, Disabled as fileUpload_Disabled } from '@/components/ui/file-upload.stories';
 import { default as filterDropdownMeta, CategoryMenu as filterDropdown_CategoryMenu, TextOptions as filterDropdown_TextOptions, BadgeOptions as filterDropdown_BadgeOptions, StatusBadgeOptions as filterDropdown_StatusBadgeOptions, WithSearch as filterDropdown_WithSearch, TwoLevelNavigation as filterDropdown_TwoLevelNavigation, FlatFilter as filterDropdown_FlatFilter, ComposedTwoLevel as filterDropdown_ComposedTwoLevel, ComposedFlat as filterDropdown_ComposedFlat, ComposedWithSearch as filterDropdown_ComposedWithSearch, ComposedWithBadges as filterDropdown_ComposedWithBadges, ComposedWithRemoteSearch as filterDropdown_ComposedWithRemoteSearch, ComposedTwoLevelWithRemote as filterDropdown_ComposedTwoLevelWithRemote } from '@/components/ui/filter-dropdown.stories';
 import { default as formFieldMeta, Playground as formField_Playground, Demo as formField_Demo, WithError as formField_WithError, Disabled as formField_Disabled, CompoundMode as formField_CompoundMode, FormValidation as formField_FormValidation, AutoBindingShowcase as formField_AutoBindingShowcase } from '@/components/ui/form-field.stories';
+import { default as hBuddyMeta, Default as hBuddy_Default, States as hBuddy_States, Sizes as hBuddy_Sizes, Medallion as hBuddy_Medallion, Moments as hBuddy_Moments, LookAt as hBuddy_LookAt, WithoutReact as hBuddy_WithoutReact } from '@/components/ui/h-buddy.stories';
 import { default as hintMeta, Playground as hint_Playground, Demo as hint_Demo, Disabled as hint_Disabled, HasError as hint_HasError, CustomIcon as hint_CustomIcon, Composed as hint_Composed } from '@/components/ui/hint.stories';
 import { default as infoCardMeta, Inline as infoCard_Inline, InlineWithFullWidthItem as infoCard_InlineWithFullWidthItem, Grid2Columns as infoCard_Grid2Columns, Stacked as infoCard_Stacked, WithAction as infoCard_WithAction, WithActionNotification as infoCard_WithActionNotification, WithCustomAction as infoCard_WithCustomAction, InlineManyItems as infoCard_InlineManyItems, Grid3Columns as infoCard_Grid3Columns } from '@/components/ui/info-card.stories';
 import { default as infoGridMeta, BusinessProfile as infoGrid_BusinessProfile, FinancialData as infoGrid_FinancialData, TwoColumns as infoGrid_TwoColumns, MobileResponsive as infoGrid_MobileResponsive, ComposedGroup as infoGrid_ComposedGroup } from '@/components/ui/info-grid.stories';
@@ -537,6 +538,18 @@ export const storyRegistry: Record<string, {
     'CompoundMode': formField_CompoundMode,
     'FormValidation': formField_FormValidation,
     'AutoBindingShowcase': formField_AutoBindingShowcase
+    }
+  },
+  'h-buddy': {
+    meta: hBuddyMeta,
+    stories: {
+    'Default': hBuddy_Default,
+    'States': hBuddy_States,
+    'Sizes': hBuddy_Sizes,
+    'Medallion': hBuddy_Medallion,
+    'Moments': hBuddy_Moments,
+    'LookAt': hBuddy_LookAt,
+    'WithoutReact': hBuddy_WithoutReact
     }
   },
   'hint': {
