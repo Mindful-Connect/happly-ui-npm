@@ -43,6 +43,10 @@ const nextConfig = {
       '@/lib/use-form-field-binding': path.resolve(registryLib, 'use-form-field-binding'),
       '@/lib/use-controllable-field-value': path.resolve(registryLib, 'use-controllable-field-value'),
       '@/lib/use-formatted-caret': path.resolve(registryLib, 'use-formatted-caret'),
+      '@/lib/h-buddy-pose': path.resolve(registryLib, 'h-buddy-pose'),
+      '@/lib/h-buddy-art': path.resolve(registryLib, 'h-buddy-art'),
+      '@/lib/h-buddy-engine': path.resolve(registryLib, 'h-buddy-engine'),
+      '@/lib/h-mark-art': path.resolve(registryLib, 'h-mark-art'),
       // Point @/hooks to registry hooks source
       '@/hooks': registryHooks,
       // Fix for headlessui 1.7.19 import error: transition/transition.js -> transitions/transition.js

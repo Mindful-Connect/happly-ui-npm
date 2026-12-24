@@ -33,6 +33,10 @@
       "@/lib/use-form-field-binding": ["../packages/registry/lib/use-form-field-binding"],
       "@/lib/use-controllable-field-value": ["../packages/registry/lib/use-controllable-field-value"],
       "@/lib/use-formatted-caret": ["../packages/registry/lib/use-formatted-caret"],
+      "@/lib/h-buddy-pose": ["../packages/registry/lib/h-buddy-pose"],
+      "@/lib/h-buddy-art": ["../packages/registry/lib/h-buddy-art"],
+      "@/lib/h-buddy-engine": ["../packages/registry/lib/h-buddy-engine"],
+      "@/lib/h-mark-art": ["../packages/registry/lib/h-mark-art"],
       "@/hooks/*": ["../packages/registry/hooks/*"],
       "@/*": ["./src/*"]
     }

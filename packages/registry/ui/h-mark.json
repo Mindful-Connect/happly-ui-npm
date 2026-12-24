@@ -1,0 +1,68 @@
+{
+  "$schema": "https://cdn.jsdelivr.net/gh/Mindful-Connect/happly-ui-npm@production/schemas/registry-item.json",
+  "name": "h-mark",
+  "type": "registry:ui",
+  "title": "H Mark",
+  "description": "H as a small, still mark for AI buttons and labels, in colour or one colour. For Happly products only, not covered by the MIT licence. Uses namespace exports: HMark.Root.",
+  "dependencies": [],
+  "registryDependencies": ["happly-ui-utils"],
+  "docs": {
+    "lead": "The mark that says \"this is AI\", on buttons and labels. It is H Buddy, small and still. H belongs to Happly and is for Happly products only; it is not covered by this repository's MIT licence.",
+    "usage": "import * as HMark from \"@/components/ui/h-mark\"\n\n<HMark.Root />",
+    "examples": [
+      {
+        "title": "Default",
+        "description": "In colour, on light grounds. For an H that moves and shows a state, use H Buddy.",
+        "code": "<HMark.Root />",
+        "stories": ["Default"]
+      },
+      {
+        "title": "Sizes",
+        "description": "Made for 16 to 24px.",
+        "code": "<HMark.Root className=\"size-4\" />\n<HMark.Root />\n<HMark.Root className=\"size-6\" />",
+        "stories": ["Sizes"]
+      },
+      {
+        "title": "On buttons",
+        "description": "On a filled, dark or gradient button use tone=\"current\": it takes the text colour, and the button shows through the eyes.",
+        "code": "<Button.Root>\n  <Button.Icon as={HMark.Root} tone=\"current\" />\n  Check my eligibility\n</Button.Root>",
+        "stories": ["OnButtons"]
+      },
+      {
+        "title": "On badges",
+        "description": "The same two tones, in a badge.",
+        "code": "<Badge.Root variant=\"stroke\">\n  <Badge.Icon as={HMark.Root} />\n  Written with AI\n</Badge.Root>",
+        "stories": ["OnBadges"]
+      }
+    ],
+    "api": [
+      {
+        "name": "HMark.Root",
+        "description": "The mark. Decorative (aria-hidden): the text beside it must say what it does. Takes every svg prop. Without React, use hMarkMarkup() from lib/h-mark-art.",
+        "props": [
+          {
+            "name": "tone",
+            "type": "'color' | 'current'",
+            "default": "'color'",
+            "description": "In colour, or one colour taken from the text, with the eyes cut out."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Set the size here. The default is size-5 (20px)."
+          }
+        ]
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "ui/h-mark.tsx",
+      "type": "registry:ui"
+    },
+    {
+      "path": "lib/h-mark-art.ts",
+      "type": "registry:lib"
+    }
+  ]
+}
