@@ -15,7 +15,7 @@ import { tv, type VariantProps } from '@/lib/tv';
 export const selectVariants = tv({
   slots: {
     triggerRoot: [
-      // base — #CACFD8 edge: #EAECF0 is 1.18:1 on white (HW-756 U29)
+      // base
       'group/trigger min-w-0 shrink-0 bg-bg-white-0 shadow-regular-xs outline-none ring-1 ring-inset ring-stroke-soft-200',
       'text-paragraph-sm text-text-strong-950',
       'flex items-center text-left',

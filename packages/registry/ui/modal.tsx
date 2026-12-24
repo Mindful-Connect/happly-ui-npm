@@ -103,8 +103,6 @@ const ModalContent = React.forwardRef<
         <ModalOverlay className={overlayClassName}>
           <DialogPrimitive.Content
             ref={forwardedRef}
-            // Radix hides the page behind but leaves aria-modal unset (U39).
-            aria-modal='true'
             className={cn(
               // base — 16, the radius of every menu and popover too (U39)
               'relative w-full max-w-[400px]',

@@ -71,8 +71,14 @@ const SWEEP_MS = 600;
 // share raised to MIN_ANGLE and the larger ones scaled down to make room.
 function drawnShares(items: DonutChartItem[]) {
   const sum = items.reduce((s, item) => s + item.value, 0);
-  const gaps = Math.max(items.filter((item) => item.value > 0).length - 1, 0);
-  const minShare = MIN_ANGLE / (180 - PADDING_ANGLE * gaps);
+  const positive = items.filter((item) => item.value > 0).length;
+  const gaps = Math.max(positive - 1, 0);
+  // Capped at an even split, so many small segments can never claim more
+  // than the whole arc and leave the rest a negative share.
+  const minShare = Math.min(
+    MIN_ANGLE / (180 - PADDING_ANGLE * gaps),
+    1 / Math.max(positive, 1)
+  );
   const isSmall = (item: DonutChartItem) =>
     item.value > 0 && item.value / sum < minShare;
   const small = items.filter(isSmall);
@@ -244,6 +250,17 @@ function DonutChart({
                   : () => canHover() && setHovered(item.label)
               }
               onMouseLeave={singleCategory ? undefined : () => setHovered(null)}
+              // No hover on a touch screen: a tap features the segment in the
+              // centre instead, and a second tap lets it go.
+              onClick={
+                singleCategory
+                  ? undefined
+                  : () =>
+                      !canHover() &&
+                      setHovered((current) =>
+                        current === item.label ? null : item.label
+                      )
+              }
             />
           ))}
         </svg>

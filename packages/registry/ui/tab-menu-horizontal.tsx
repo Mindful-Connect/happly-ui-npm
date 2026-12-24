@@ -39,9 +39,7 @@ export const tabMenuHorizontalVariants = tv({
     item: [
       'flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-4 py-2 text-label-sm',
       'transition-colors duration-150 ease-out',
-      // focus — the DS ring instead of the browser's default (HW-756 U26);
-      // the offset keeps it visible around the dark selected pill
-      'outline-none focus-visible:ring-2 focus-visible:ring-stroke-strong-950 focus-visible:ring-offset-2',
+      'outline-none focus-visible:shadow-button-important-focus',
       'disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none',
     ],
     icon: 'w-5 h-5 shrink-0',
@@ -72,7 +70,6 @@ export const tabMenuHorizontalVariants = tv({
       selected: false,
       class: {
         item: [
-          // #CACFD8 edge, like the other controls (HW-756 U29)
           'border-stroke-soft-200 bg-bg-white-0 text-text-sub-600 shadow-regular-xs',
           'hover:border-neutral-400 hover:text-text-strong-950',
         ],
@@ -92,7 +89,6 @@ export const tabMenuHorizontalVariants = tv({
       selected: false,
       class: {
         item: [
-          // #CACFD8 edge, like the other controls (HW-756 U29)
           'border-stroke-soft-200 bg-bg-white-0 text-text-sub-600 shadow-regular-xs',
           'hover:border-neutral-400 hover:text-text-strong-950',
         ],
