@@ -22,6 +22,12 @@
         "stories": ["Basic"]
       },
       {
+        "title": "Bottom sheet",
+        "description": "For phones: slides up from the bottom and is as high as its content, up to 85% of the screen.",
+        "code": "<Drawer.Root>\n  <Drawer.Trigger asChild>\n    <Button.Root>Open sheet</Button.Root>\n  </Drawer.Trigger>\n  <Drawer.Content side=\"bottom\">\n    <Drawer.Header closeLabel=\"Close filters\">\n      <Drawer.Title>Filters</Drawer.Title>\n    </Drawer.Header>\n    <Drawer.Body className=\"min-h-0 overflow-y-auto p-5\">...</Drawer.Body>\n    <Drawer.Footer>\n      <Button.Root className=\"w-full\">Show results</Button.Root>\n    </Drawer.Footer>\n  </Drawer.Content>\n</Drawer.Root>",
+        "stories": ["BottomSheet"]
+      },
+      {
         "title": "Demo",
         "description": "Drawer with contact details, information sections, and transaction list.",
         "code": "<Drawer.Root>\n  <Drawer.Trigger asChild>\n    <Button.Root>Open Drawer</Button.Root>\n  </Drawer.Trigger>\n  <Drawer.Content>\n    <Drawer.Header>\n      <Drawer.Title>Contact Details</Drawer.Title>\n    </Drawer.Header>\n    <Drawer.Body>...</Drawer.Body>\n    <Drawer.Footer>\n      <Button.Root>See All Transactions</Button.Root>\n    </Drawer.Footer>\n  </Drawer.Content>\n</Drawer.Root>",
@@ -59,8 +65,15 @@
       },
       {
         "name": "Drawer.Content",
-        "description": "The drawer panel that slides in from the right with overlay.",
-        "props": []
+        "description": "The drawer panel, over a dimmed page.",
+        "props": [
+          {
+            "name": "side",
+            "type": "'right' | 'bottom'",
+            "default": "'right'",
+            "description": "Where the panel slides in from. 'bottom' is a sheet as high as its content, for phones."
+          }
+        ]
       },
       {
         "name": "Drawer.Header",
@@ -71,6 +84,12 @@
             "type": "boolean",
             "default": "true",
             "description": "Show the close button"
+          },
+          {
+            "name": "closeLabel",
+            "type": "string",
+            "default": "'Close'",
+            "description": "Accessible name of the close button, for translated text"
           }
         ]
       },
