@@ -113,7 +113,7 @@
     "api": [
       {
         "name": "Badge.Root",
-        "description": "The main badge container component. One line is a pill. A long name wraps inside its row, aligned to the start, with tighter corners. For a height below the default, pass min-h-0 with it. For a taller one-line badge, pass rounded-full.",
+        "description": "The main badge container component. One line is a pill. A long name wraps inside its row, aligned to the start, with tighter corners. For a height below the default, pass min-h-0 with it. For a taller one-line badge, pass rounded-full. For one that truncates beside others, pass shrink min-w-0.",
         "props": [
           {
             "name": "variant",
