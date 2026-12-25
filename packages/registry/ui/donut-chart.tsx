@@ -227,7 +227,9 @@ function DonutChart({
         </div>
       ) : null}
       {/* The legend carries every label and value for a screen reader. */}
-      <div aria-hidden className='relative h-[152px] w-full shrink-0'>
+      {/* The arc gives way when the card is short of room (a title on two
+          lines), so the legend stays inside. */}
+      <div aria-hidden className='relative h-[152px] min-h-0 w-full'>
         {/* Centred on the arc's midpoint, with its baseline on the box's
             bottom edge. */}
         <svg
