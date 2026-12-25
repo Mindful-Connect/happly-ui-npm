@@ -28,7 +28,18 @@ FilterDropdownTrigger.displayName = 'FilterDropdownTrigger';
 
 const FilterDropdownContent = React.forwardRef<
   React.ComponentRef<typeof PopoverPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>
+  React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content> & {
+    /**
+     * Where to portal the panel. Defaults to `document.body`.
+     *
+     * Override when the trigger lives inside a modal Radix dialog: a modal
+     * dialog sets `pointer-events: none` outside its own content, so a panel
+     * portalled to the body renders correctly but cannot be clicked. Passing
+     * the dialog's element puts the panel back inside the interactive
+     * subtree.
+     */
+    container?: HTMLElement | null;
+  }
 >(
   (
     {
@@ -36,12 +47,13 @@ const FilterDropdownContent = React.forwardRef<
       align = 'start',
       sideOffset = 8,
       collisionPadding = 8,
+      container,
       children,
       ...rest
     },
     forwardedRef
   ) => (
-    <PopoverPrimitive.Portal>
+    <PopoverPrimitive.Portal container={container ?? undefined}>
       <PopoverPrimitive.Content
         ref={forwardedRef}
         align={align}
@@ -361,11 +373,11 @@ function FilterDropdownApply({
   ...rest
 }: FilterDropdownApplyProps) {
   return (
-    <div className='px-3 pt-4 pb-3'>
+    <div className='flex px-3 pt-4 pb-3'>
       <Button.Root
         variant='neutral'
         mode='filled'
-        size='small'
+        size='medium'
         // `aria-disabled` rather than the native `disabled`, following
         // `Button.Root`'s own loading state. Apply is the last control in the
         // panel and it flips to unavailable at the moment it is activated — a
@@ -488,10 +500,38 @@ type FilterDropdownComposedProps = {
   contentClassName?: string;
   /** Label for the apply button. */
   applyLabel?: string;
+  /** Label for the reset control. */
+  resetLabel?: string;
+  /**
+   * Accessible name of the panel. A Radix popover is announced as a dialog,
+   * and without a name it was an unnamed one (HW-756 U39).
+   */
+  contentLabel?: string;
+  /**
+   * Make the header's Reset clear the filter and apply that at once, rather
+   * than only unticking the draft for Apply to commit.
+   */
+  resetApplies?: boolean;
   /** Controlled open state. */
   open?: boolean;
   /** Callback when open state changes. */
   onOpenChange?: (open: boolean) => void;
+  /**
+   * Where to portal the panel. Defaults to `document.body`. Pass the dialog
+   * element when this dropdown lives inside a modal dialog — see
+   * `FilterDropdownContent`.
+   */
+  container?: HTMLElement | null;
+  /**
+   * Keep the panel open when focus leaves it, so only a click outside or
+   * Escape dismisses it. Applying disables Apply under the pointer, which
+   * drops focus to the body; if the commit also shortens the list behind the
+   * panel, the dialog's focus scope sees removed nodes with nothing focused
+   * and pulls focus back to itself, which the panel would otherwise read as
+   * the user clicking away. Same guard Radix gives its modal popover. Off by
+   * default, since it changes dismissal for every consumer.
+   */
+  keepOpenOnFocusOutside?: boolean;
 };
 
 // Applying does not close the panel and may not visibly change anything a
@@ -522,7 +562,7 @@ function selectionsEqual(
   a: Record<string, string[]>,
   b: Record<string, string[]>
 ) {
-  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  const keys = Array.from(new Set([...Object.keys(a), ...Object.keys(b)]));
   for (const key of keys) {
     if (!valuesEqual(a[key] ?? [], b[key] ?? [])) return false;
   }
@@ -540,8 +580,13 @@ function FilterDropdownComposed({
   sideOffset,
   contentClassName,
   applyLabel,
+  resetLabel,
+  contentLabel,
+  resetApplies = false,
   open: openProp,
   onOpenChange: onOpenChangeProp,
+  container,
+  keepOpenOnFocusOutside = false,
 }: FilterDropdownComposedProps) {
   const isSingleFilter = filters.length === 1;
   const [view, setView] = React.useState<'categories' | string>(
@@ -779,6 +824,31 @@ function FilterDropdownComposed({
     }
   };
 
+  /**
+   * Reset under `resetApplies`, which commits rather than drafting.
+   *
+   * It reads "Reset filter", so it has to clear the filter, not just the
+   * ticks. Drafting it would leave the panel showing
+   * nothing checked over a list that is still filtered, with Apply greyed
+   * out — the draft would match the snapshot the panel opened with, so
+   * there would be no way to commit the clear at all.
+   *
+   * The baseline moves with it: the clear is already applied, so there is
+   * nothing left for Apply to do, and closing the panel must not revert it.
+   */
+  const resetAndApply = (key: string) => {
+    reset(key);
+    // From the last applied values, not the draft: unconfirmed ticks in the
+    // other filters stay a draft for Apply.
+    const applied = { ...baseline, [key]: [] };
+    commitBaseline(applied);
+    onApply?.(applied);
+    setApplyStatus((prev) => ({
+      message: applyAnnouncement(applied),
+      nonce: prev.nonce + 1,
+    }));
+  };
+
   // Exit route out of a search that matched nothing — keeps the selection.
   const clearSearch = (filter: FilterConfig) => {
     setSearchTerms((prev) => ({ ...prev, [filter.key]: '' }));
@@ -822,9 +892,14 @@ function FilterDropdownComposed({
     <FilterDropdownRoot open={openProp} onOpenChange={handleOpenChange}>
       <FilterDropdownTrigger asChild>{children}</FilterDropdownTrigger>
       <FilterDropdownContent
+        aria-label={contentLabel}
         align={align}
         side={side}
         sideOffset={sideOffset}
+        container={container}
+        onFocusOutside={
+          keepOpenOnFocusOutside ? (event) => event.preventDefault() : undefined
+        }
         className={cn(view === 'categories' && 'w-[224px]', contentClassName)}
       >
         {/* Rendered empty for the life of the panel and updated in place —
@@ -852,7 +927,12 @@ function FilterDropdownComposed({
           <>
             <FilterDropdownHeader
               onBack={isSingleFilter ? undefined : () => setView('categories')}
-              onReset={() => reset(activeFilter.key)}
+              onReset={() =>
+                resetApplies
+                  ? resetAndApply(activeFilter.key)
+                  : reset(activeFilter.key)
+              }
+              resetLabel={resetLabel}
             />
             {activeFilter.searchable && (
               <FilterDropdownSearch
@@ -888,7 +968,7 @@ function FilterDropdownComposed({
                 </div>
               ) : activeOptions.length === 0 ? (
                 <div className='flex flex-col items-center justify-center gap-1 py-4'>
-                  <span className='text-paragraph-sm text-text-soft-400 text-center text-pretty'>
+                  <span className='text-paragraph-sm text-text-sub-600 text-center text-pretty'>
                     {searchTerms[activeFilter.key]
                       ? `No results for “${searchTerms[activeFilter.key]}”`
                       : `No ${activeFilter.label.toLowerCase()} to choose from yet`}

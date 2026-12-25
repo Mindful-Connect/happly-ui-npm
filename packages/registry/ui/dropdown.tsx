@@ -64,8 +64,8 @@ const DropdownItem = React.forwardRef<
       'data-[highlighted]:bg-bg-weak-50',
       // disabled
       'data-[disabled]:text-text-disabled-300',
-      // variant
-      variant === 'error' && 'text-error-base',
+      // variant — #D02533: the base red is 3.66:1 on white (HW-756 U23)
+      variant === 'error' && 'text-error-darker',
       inset && 'pl-9',
       className
     )}
@@ -87,7 +87,7 @@ function DropdownItemIcon<T extends React.ElementType>({
         // base
         'text-text-sub-600 h-5 w-5 shrink-0',
         // variant
-        'group-data-[variant=error]/item:text-error-base',
+        'group-data-[variant=error]/item:text-error-darker',
         // disabled (overrides variant color)
         'group-data-[disabled]/item:!text-text-disabled-300',
         className
@@ -117,7 +117,7 @@ const DropdownLabel = React.forwardRef<
   <DropdownMenuPrimitive.Label
     ref={forwardedRef}
     className={cn(
-      'text-subheading-xs text-text-soft-400 px-2 py-1 uppercase',
+      'text-subheading-xs text-text-sub-600 px-2 py-1 uppercase',
       className
     )}
     {...rest}

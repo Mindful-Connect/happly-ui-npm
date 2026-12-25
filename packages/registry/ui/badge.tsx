@@ -96,7 +96,8 @@ export const badgeVariants = tv({
     {
       variant: 'filled',
       color: 'red',
-      class: { root: 'bg-red-500' },
+      // White on #FB3748 is 3.66:1 at 10–11 px; #D02533 is 5.3:1 (HW-756 U23).
+      class: { root: 'bg-red-700' },
     },
     {
       variant: 'filled',

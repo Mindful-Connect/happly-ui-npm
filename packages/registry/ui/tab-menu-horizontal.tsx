@@ -235,9 +235,7 @@ type TabMenuHorizontalCounterProps = React.HTMLAttributes<HTMLSpanElement> & {
 function TabMenuHorizontalCounter({
   className,
   count,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   variant: _variant,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   color: _color,
   ...rest
 }: TabMenuHorizontalCounterProps & { variant?: string; color?: string }) {

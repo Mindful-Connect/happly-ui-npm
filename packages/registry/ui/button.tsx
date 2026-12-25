@@ -130,6 +130,15 @@ export const buttonVariants = tv({
       // base
       'group relative inline-flex items-center justify-center whitespace-nowrap outline-none',
       'transition-[background-color,color,box-shadow,scale,width,transform] duration-150 ease-out [interpolate-size:allow-keywords]',
+      // focus
+      'focus:outline-none',
+      // Keyboard focus (HW-756 B2): the variant focus shadows are a 2px band
+      // of the variant colour at 10-16%, about 1.1:1 on white, so a focused
+      // button looked unfocused. Every variant also draws a 2px
+      // stroke-strong-950 outline 2px out, over that band and past the
+      // shadow's white gap; the member app uses the same ring.
+      // :focus-visible only, so a mouse click shows nothing new.
+      'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-strong-950',
       // disabled
       'disabled:pointer-events-none disabled:bg-bg-weak-50 disabled:text-text-disabled-300 disabled:ring-transparent',
     ],
@@ -159,8 +168,10 @@ export const buttonVariants = tv({
       },
     },
     size: {
+      // Radius 8 at both heights (40 default, 32 compact): 10 was off the
+      // 8/12/16/20/full scale (HW-756 U28).
       medium: {
-        root: 'h-10 gap-3 rounded-10 px-3.5 text-label-sm',
+        root: 'h-10 gap-3 rounded-lg px-3.5 text-label-sm',
         icon: '-mx-1',
       },
       small: {
@@ -317,7 +328,7 @@ export const buttonVariants = tv({
       class: {
         root: [
           // base
-          'bg-bg-white-0 text-error-base ring-error-base',
+          'bg-bg-white-0 text-error-darker ring-error-base',
           // hover
           'hover:bg-error-alpha-10 hover:ring-transparent',
           // focus
@@ -331,7 +342,7 @@ export const buttonVariants = tv({
       class: {
         root: [
           // base
-          'bg-error-alpha-10 text-error-base ring-transparent',
+          'bg-error-alpha-10 text-error-darker ring-transparent',
           // hover
           'hover:bg-bg-white-0 hover:ring-error-base',
           // focus
@@ -345,7 +356,7 @@ export const buttonVariants = tv({
       class: {
         root: [
           // base
-          'bg-transparent text-error-base ring-transparent',
+          'bg-transparent text-error-darker ring-transparent',
           // hover
           'hover:bg-error-alpha-10',
           // focus

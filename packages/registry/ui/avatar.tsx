@@ -13,6 +13,7 @@ import { tv, type VariantProps } from '@/lib/tv';
 
 export const AVATAR_ROOT_NAME = 'AvatarRoot';
 const AVATAR_IMAGE_NAME = 'AvatarImage';
+const AVATAR_NOTIFICATION_NAME = 'AvatarNotification';
 const AVATAR_INDICATOR_NAME = 'AvatarIndicator';
 
 export const avatarVariants = tv({
@@ -147,6 +148,11 @@ export type AvatarRootProps = VariantProps<typeof avatarVariants> &
     placeholder?: React.ReactNode;
   };
 
+// What an Image falls back to when its photo is missing or fails to load.
+const AvatarPlaceholderContext = React.createContext<
+  Pick<AvatarRootProps, 'placeholder' | 'placeholderType'>
+>({});
+
 const AvatarRoot = React.forwardRef<HTMLDivElement, AvatarRootProps>(
   (
     {
@@ -210,13 +216,17 @@ const AvatarRoot = React.forwardRef<HTMLDivElement, AvatarRootProps>(
     );
 
     return (
-      <Component
-        ref={forwardedRef}
-        className={root({ class: className })}
-        {...rest}
+      <AvatarPlaceholderContext.Provider
+        value={{ placeholder, placeholderType }}
       >
-        {extendedChildren}
-      </Component>
+        <Component
+          ref={forwardedRef}
+          className={root({ class: className })}
+          {...rest}
+        >
+          {extendedChildren}
+        </Component>
+      </AvatarPlaceholderContext.Provider>
     );
   }
 );
@@ -228,13 +238,71 @@ type AvatarImageProps = AvatarSharedProps &
   };
 
 const AvatarImage = React.forwardRef<HTMLImageElement, AvatarImageProps>(
-  ({ asChild, className, size, color, alt, ...rest }, forwardedRef) => {
+  (
+    { asChild, className, size, color, src, onError, alt, ...rest },
+    forwardedRef
+  ) => {
     const Component = asChild ? Slot : 'img';
     const { image } = avatarVariants({ size, color });
+    const { placeholder, placeholderType } = React.useContext(
+      AvatarPlaceholderContext
+    );
+    const innerRef = React.useRef<HTMLImageElement | null>(null);
+    // The src that failed rather than a flag, so a new src gets a fresh try.
+    const [failedSrc, setFailedSrc] = React.useState<AvatarImageProps['src']>();
+
+    // A server-rendered photo can fail before React attaches onError. A
+    // finished image with no pixels is the sign, but an SVG without intrinsic
+    // size reports the same, so the src is loaded again to tell them apart.
+    React.useEffect(() => {
+      const img = innerRef.current;
+      if (!(img instanceof HTMLImageElement) || typeof src !== 'string') return;
+      if (!img.complete || img.naturalWidth > 0) return;
+      const probe = new window.Image();
+      probe.onerror = () => setFailedSrc(src);
+      probe.src = src;
+      return () => {
+        probe.onerror = null;
+      };
+    }, [src]);
+
+    if (!asChild && (!src || failedSrc === src)) {
+      if (placeholder) return <>{placeholder}</>;
+      // The artwork stands in for the photo, so it keeps the photo's name.
+      return (
+        <AvatarImage
+          asChild
+          role={alt ? 'img' : undefined}
+          aria-label={alt || undefined}
+          aria-hidden={alt ? undefined : true}
+        >
+          {placeholderType === 'company' ? (
+            <IconEmptyCompany />
+          ) : (
+            <IconEmptyUser />
+          )}
+        </AvatarImage>
+      );
+    }
 
     return (
       <Component
-        ref={forwardedRef}
+        // Placeholder artwork is a function component, so `asChild` gets only
+        // the caller's ref; a photo also keeps one here for the probe above.
+        ref={
+          asChild
+            ? forwardedRef
+            : (node: HTMLImageElement | null) => {
+                innerRef.current = node;
+                if (typeof forwardedRef === 'function') forwardedRef(node);
+                else if (forwardedRef) forwardedRef.current = node;
+              }
+        }
+        src={src}
+        onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
+          setFailedSrc(src);
+          onError?.(e);
+        }}
         // an avatar normally sits beside the person's name, so it is
         // decorative unless the consumer says otherwise — never unnamed
         alt={asChild ? alt : (alt ?? '')}
@@ -278,8 +346,25 @@ function AvatarIndicator({
 }
 AvatarIndicator.displayName = AVATAR_INDICATOR_NAME;
 
+function AvatarNotification({
+  className,
+  ...rest
+}: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div
+      className={cn(
+        'border-bg-white-0 bg-error-base box-content h-3 w-3 rounded-full border-2',
+        className
+      )}
+      {...rest}
+    />
+  );
+}
+AvatarNotification.displayName = AVATAR_NOTIFICATION_NAME;
+
 export {
   AvatarRoot as Root,
   AvatarImage as Image,
   AvatarIndicator as Indicator,
+  AvatarNotification as Notification,
 };

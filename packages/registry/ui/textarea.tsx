@@ -344,13 +344,15 @@ function CharCounter({
   return (
     <span
       className={cn(
+        // The count is read, so #525866 rather than the decorative #99A0AE
+        // (HW-756 U22).
         // tabular-nums: the count changes on every keystroke and must not
         // reflow the row it sits in.
-        'text-subheading-2xs text-text-soft-400 tabular-nums',
+        'text-subheading-2xs text-text-sub-600 tabular-nums',
         // disabled
         'group-has-[[disabled]]/textarea:text-text-disabled-300',
         {
-          'text-error-base': isError,
+          'text-error-darker': isError,
         },
         className
       )}

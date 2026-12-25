@@ -241,7 +241,8 @@ export const HAPPLY_THEME_V4 = `/* HapplyUI Design Tokens — https://ui.happly.
   /* HapplyUI Overlay Colors */
   --color-overlay-gray: oklch(0.321 0 0 / 0.24);
   --color-overlay-slate: oklch(0.309 0.021 265.9 / 0.24);
-  --color-overlay: var(--color-overlay-gray);
+  /* One overlay for every dialog: rgba(14, 18, 27, 0.24) (HW-756 U39). */
+  --color-overlay: oklch(0.183 0.02 265.901 / 0.24);
 
   /* HapplyUI Semantic Colors */
   --color-static-black: var(--color-neutral-950);
@@ -264,7 +265,9 @@ export const HAPPLY_THEME_V4 = `/* HapplyUI Design Tokens — https://ui.happly.
   --color-text-strong-950: var(--color-neutral-950);
   --color-text-sub-600: var(--color-neutral-600);
   --color-text-soft-400: var(--color-neutral-400);
-  --color-text-disabled-300: var(--color-neutral-300);
+  /* #717784, not #CACFD8 (1.46:1 on #F5F7FA): disabled text must still
+     read (HW-756 U29). Decoration uses soft-400, not this token. */
+  --color-text-disabled-300: var(--color-neutral-500);
   --color-text-white-0: var(--color-neutral-0);
 
   --color-stroke-strong-950: var(--color-neutral-950);
@@ -381,7 +384,8 @@ export const HAPPLY_THEME_V4 = `/* HapplyUI Design Tokens — https://ui.happly.
      differ from Figma's success-base line; kept per the portal. Invariant. */
   --color-chart-trend-up: oklch(0.696 0.149 162.48);
   --color-chart-trend-down: oklch(0.637 0.208 25.331);
-  --color-chart-trend-flat: oklch(0.552 0.014 285.938);
+  /* #99A0AE, as the owner portal Reporting QA set it (HW-804). */
+  --color-chart-trend-flat: var(--color-neutral-400);
   /* Region map, from the owner portal: dotted land, and markers drawn as a
      bg-white-0 disc ringed in stroke-soft-200 around a marker core. Hover
      turns ring and core to marker-active inside a marker-halo. */
@@ -1501,7 +1505,8 @@ export const HAPPLY_THEME_V3 = `/* HapplyUI Design Tokens — https://ui.happly.
   /* HapplyUI Overlay Colors */
   --color-overlay-gray: oklch(0.321 0 0 / 0.24);
   --color-overlay-slate: oklch(0.309 0.021 265.9 / 0.24);
-  --color-overlay: var(--color-overlay-gray);
+  /* One overlay for every dialog: rgba(14, 18, 27, 0.24) (HW-756 U39). */
+  --color-overlay: oklch(0.183 0.02 265.901 / 0.24);
 
   /* HapplyUI Semantic Colors */
   --color-static-black: var(--color-neutral-950);
@@ -1524,7 +1529,9 @@ export const HAPPLY_THEME_V3 = `/* HapplyUI Design Tokens — https://ui.happly.
   --color-text-strong-950: var(--color-neutral-950);
   --color-text-sub-600: var(--color-neutral-600);
   --color-text-soft-400: var(--color-neutral-400);
-  --color-text-disabled-300: var(--color-neutral-300);
+  /* #717784, not #CACFD8 (1.46:1 on #F5F7FA): disabled text must still
+     read (HW-756 U29). Decoration uses soft-400, not this token. */
+  --color-text-disabled-300: var(--color-neutral-500);
   --color-text-white-0: var(--color-neutral-0);
 
   --color-stroke-strong-950: var(--color-neutral-950);
@@ -1641,7 +1648,8 @@ export const HAPPLY_THEME_V3 = `/* HapplyUI Design Tokens — https://ui.happly.
      differ from Figma's success-base line; kept per the portal. Invariant. */
   --color-chart-trend-up: oklch(0.696 0.149 162.48);
   --color-chart-trend-down: oklch(0.637 0.208 25.331);
-  --color-chart-trend-flat: oklch(0.552 0.014 285.938);
+  /* #99A0AE, as the owner portal Reporting QA set it (HW-804). */
+  --color-chart-trend-flat: var(--color-neutral-400);
   /* Region map, from the owner portal: dotted land, and markers drawn as a
      bg-white-0 disc ringed in stroke-soft-200 around a marker core. Hover
      turns ring and core to marker-active inside a marker-halo. */

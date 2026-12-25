@@ -60,6 +60,12 @@
             "description": "The semantic status color"
           },
           {
+            "name": "size",
+            "type": "'small' | 'medium'",
+            "default": "'medium'",
+            "description": "'small' is the compact 16px chip; 'medium' is the 24px default"
+          },
+          {
             "name": "asChild",
             "type": "boolean",
             "default": "false",

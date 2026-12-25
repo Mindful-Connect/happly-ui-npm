@@ -45,7 +45,7 @@ export const emptyStateVariants = tv({
   slots: {
     root: 'relative flex flex-col items-center justify-center text-center',
     title: 'text-text-sub-600 text-balance',
-    description: 'max-w-xs text-text-soft-400 text-pretty',
+    description: 'max-w-xs text-text-sub-600 text-pretty',
     actions: 'flex items-center',
   },
   variants: {

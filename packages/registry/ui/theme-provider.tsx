@@ -370,4 +370,7 @@ export {
   generateScale,
   buildCssVars,
   contrastColor,
+  hexToRgb,
+  rgbToOklch,
+  oklchToRgb,
 };

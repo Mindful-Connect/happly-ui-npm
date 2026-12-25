@@ -30,6 +30,17 @@ const PATTERN_BACKGROUND_STYLE: React.CSSProperties = {
   backgroundPosition: 'bottom, 0 0, 0 0',
 };
 
+// Lets a visible `Modal.Title` tell its Content to drop the hidden fallback
+// title, so the dialog's name is read once (HW-756 U39). Both used to render:
+// the hidden one came first, so screen readers read the title twice, or read
+// the "Dialog" default when only a visible title was given.
+const ModalTitleRegistry = React.createContext<React.Dispatch<
+  React.SetStateAction<number>
+> | null>(null);
+
+const useIsomorphicLayoutEffect =
+  typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
+
 const ModalRoot = DialogPrimitive.Root;
 const ModalTrigger = DialogPrimitive.Trigger;
 const ModalClose = DialogPrimitive.Close;
@@ -65,6 +76,8 @@ const ModalContent = React.forwardRef<
     overlayClassName?: string;
     showClose?: boolean;
     ariaTitle?: string;
+    /** Accessible name of the built-in close button. */
+    closeLabel?: string;
   }
 >(
   (
@@ -74,6 +87,7 @@ const ModalContent = React.forwardRef<
       children,
       showClose = true,
       ariaTitle = 'Dialog',
+      closeLabel = 'Close',
       variant = 'default',
       closeVariant = 'default',
       ...rest
@@ -82,6 +96,7 @@ const ModalContent = React.forwardRef<
   ) => {
     const isPattern = variant === 'pattern';
     const isBadgeClose = closeVariant === 'badge';
+    const [visibleTitles, setVisibleTitles] = React.useState(0);
 
     return (
       <ModalPortal>
@@ -89,9 +104,9 @@ const ModalContent = React.forwardRef<
           <DialogPrimitive.Content
             ref={forwardedRef}
             className={cn(
-              // base
+              // base — 16, the radius of every menu and popover too (U39)
               'relative w-full max-w-[400px]',
-              'rounded-20 bg-bg-white-0 shadow-regular-md',
+              'bg-bg-white-0 shadow-regular-md rounded-2xl',
               // focus
               'focus:outline-none',
               // animation — enter 200ms, exit 150ms, ease-out both ways.
@@ -111,14 +126,18 @@ const ModalContent = React.forwardRef<
                 style={PATTERN_BACKGROUND_STYLE}
               />
             )}
-            <VisuallyHidden>
-              <DialogPrimitive.Title>{ariaTitle}</DialogPrimitive.Title>
-            </VisuallyHidden>
-            {isPattern ? (
-              <div className='relative z-10'>{children}</div>
-            ) : (
-              children
+            {visibleTitles === 0 && (
+              <VisuallyHidden>
+                <DialogPrimitive.Title>{ariaTitle}</DialogPrimitive.Title>
+              </VisuallyHidden>
             )}
+            <ModalTitleRegistry.Provider value={setVisibleTitles}>
+              {isPattern ? (
+                <div className='relative z-10'>{children}</div>
+              ) : (
+                children
+              )}
+            </ModalTitleRegistry.Provider>
             {showClose &&
               (isBadgeClose ? (
                 <DialogPrimitive.Close
@@ -134,15 +153,15 @@ const ModalContent = React.forwardRef<
                   <div className='border-stroke-soft-200 bg-bg-white-0 flex h-6 w-6 items-center justify-center rounded-full border'>
                     <RiCloseLine className='h-4 w-4' />
                   </div>
-                  <span className='sr-only'>Close</span>
+                  <span className='sr-only'>{closeLabel}</span>
                 </DialogPrimitive.Close>
               ) : (
                 <ModalClose asChild>
                   <CompactButton.Root
                     variant='ghost'
                     size='large'
-                    aria-label='Close'
                     className='absolute top-4 right-4'
+                    aria-label={closeLabel}
                   >
                     <CompactButton.Icon as={RiCloseLine} aria-hidden='true' />
                   </CompactButton.Root>
@@ -202,6 +221,13 @@ const ModalTitle = React.forwardRef<
   React.ComponentRef<typeof DialogPrimitive.Title>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>
 >(({ className, ...rest }, forwardedRef) => {
+  const register = React.useContext(ModalTitleRegistry);
+  useIsomorphicLayoutEffect(() => {
+    if (!register) return;
+    register((count) => count + 1);
+    return () => register((count) => count - 1);
+  }, [register]);
+
   return (
     <DialogPrimitive.Title
       ref={forwardedRef}

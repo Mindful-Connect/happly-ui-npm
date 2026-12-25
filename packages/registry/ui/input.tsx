@@ -111,7 +111,8 @@ export const inputVariants = tv({
     // touching the others.
     size: {
       medium: {
-        root: 'rounded-10',
+        // 8, like the 40px button: 10 was off the scale (HW-756 U28).
+        root: 'rounded-lg',
         wrapper: 'gap-2 px-3',
         input: 'h-10 text-paragraph-md sm:text-paragraph-sm',
       },

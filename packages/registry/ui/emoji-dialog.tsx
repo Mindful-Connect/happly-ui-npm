@@ -191,6 +191,8 @@ type EmojiDialogContentProps = React.ComponentPropsWithoutRef<
   showClose?: boolean;
   showBackground?: boolean;
   disableAnimations?: boolean;
+  /** Accessible name of the built-in close button. */
+  closeLabel?: string;
 };
 
 const EmojiDialogContent = React.forwardRef<
@@ -204,6 +206,7 @@ const EmojiDialogContent = React.forwardRef<
       showClose = true,
       showBackground = true,
       disableAnimations = false,
+      closeLabel = 'Close',
       ...rest
     },
     forwardedRef
@@ -216,7 +219,7 @@ const EmojiDialogContent = React.forwardRef<
             className={cn(
               // base
               'relative flex w-[calc(100%-2rem)] max-w-[526px] flex-col gap-8 sm:w-full',
-              'rounded-20 border-stroke-soft-200 bg-bg-white-0 shadow-regular-md overflow-hidden border p-10',
+              'border-stroke-soft-200 bg-bg-white-0 shadow-regular-md overflow-hidden rounded-2xl border p-10',
               // animation — enter 200ms, exit 150ms (softer and shorter on the
               // way out, matching Drawer). The staged framer-motion entrance of
               // the contents starts once this container has landed.
@@ -245,7 +248,7 @@ const EmojiDialogContent = React.forwardRef<
                 <div className='border-stroke-soft-200 bg-bg-white-0 flex h-6 w-6 items-center justify-center rounded-full border'>
                   <RiCloseLine className='h-4 w-4' aria-hidden='true' />
                 </div>
-                <span className='sr-only'>Close</span>
+                <span className='sr-only'>{closeLabel}</span>
               </DialogPrimitive.Close>
             )}
           </DialogPrimitive.Content>
@@ -308,7 +311,7 @@ function EmojiDialogFooter({
     return (
       <div
         className={cn(
-          'relative z-10 flex w-full flex-col-reverse gap-4 sm:flex-row [&>*]:flex-1',
+          'relative z-10 flex w-full flex-col-reverse gap-4 sm:flex-row sm:[&>*]:flex-1',
           className
         )}
         {...rest}
@@ -324,7 +327,7 @@ function EmojiDialogFooter({
       animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
       transition={{ delay: ENTER_DELAY.footer, ...entrySpring }}
       className={cn(
-        'relative z-10 flex w-full flex-col-reverse gap-4 sm:flex-row [&>*]:flex-1',
+        'relative z-10 flex w-full flex-col-reverse gap-4 sm:flex-row sm:[&>*]:flex-1',
         className
       )}
     >

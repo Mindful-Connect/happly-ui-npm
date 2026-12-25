@@ -22,9 +22,10 @@ export const hintVariants = tv({
       true: {},
     },
     hasError: {
+      // #D02533: the base red is 3.66:1 on white (HW-756 U23).
       true: {
-        root: 'text-error-base',
-        icon: 'text-error-base',
+        root: 'text-error-darker',
+        icon: 'text-error-darker',
       },
     },
   },
