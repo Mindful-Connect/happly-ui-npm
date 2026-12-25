@@ -21,6 +21,8 @@ const MEDALLION_RATIO = 72 / 56;
 /** One eye, open, in the 56 × 56 face. */
 export const EYE_W = 5.8;
 export const EYE_H = 9.6;
+/** What is left of its height when H sleeps. */
+const CLOSED_H = 1.5;
 /** Half-height of the lid shapes: big and flat, so lid edges read as soft curves. */
 export const LID_RY = 6;
 
@@ -119,6 +121,33 @@ const orb = (
   </g>
 </svg>`;
 
+/** The eye's outline: upright and round when open. As `droop` goes to 1 the
+ *  upper lid comes down, soft at the corners, to a gently curved line. */
+export function eyePath(droop: number) {
+  const mix = (from: number, to: number, k: number) => from + (to - from) * k;
+  const h = mix(EYE_H, CLOSED_H, droop);
+  const w = mix(EYE_W, EYE_W * 1.1, droop) / 2;
+  // the upper lid travels further than the lower one
+  const bottom = EYE_H / 2 - (EYE_H - h) * 0.28;
+  const top = bottom - h;
+  const topR = Math.min(h / 2, mix(EYE_W / 2, 1.7, Math.min(1, droop / 0.5)));
+  const bottomR = Math.min(w, h - topR);
+  /** How far a corner of radius `r` eats into the edge at `x`. */
+  const corner = (x: number, r: number) =>
+    r - Math.sqrt(Math.max(0, r * r - Math.max(0, Math.abs(x) - w + r) ** 2));
+  const across = Array.from(
+    { length: 17 },
+    (_, i) => -w * Math.cos((Math.PI * i) / 16)
+  );
+  const curve = (x: number) => 1.1 * droop ** 6 * (1 - (x / w) ** 2);
+  const at = (x: number, y: number) =>
+    `${x.toFixed(2)} ${(y + curve(x)).toFixed(2)}`;
+  return `M${[
+    ...across.map((x) => at(x, top + corner(x, topR))),
+    ...across.reverse().map((x) => at(x, bottom - corner(x, bottomR))),
+  ].join('L')}Z`;
+}
+
 /** The lids are cut out of each eye by a mask, so an eye is only ever white. */
 const lids = (uid: string, i: number) =>
   `<mask id="${uid}-m${i}" maskUnits="userSpaceOnUse" x="-8" y="-8" width="16" height="16">
@@ -130,7 +159,7 @@ const lids = (uid: string, i: number) =>
 
 const eye = (uid: string, i: number) =>
   `<g data-h-part="eye" transform="translate(${28 + (i ? 6.6 : -6.6)} 26)">
-    <g mask="url(#${uid}-m${i})"><rect x="${-EYE_W / 2}" y="${-EYE_H / 2}" width="${EYE_W}" height="${EYE_H}" rx="${EYE_W / 2}" fill="white" filter="url(#${uid}-in)"/></g>
+    <g mask="url(#${uid}-m${i})"><path data-h-part="lens" d="${eyePath(0)}" fill="white" filter="url(#${uid}-in)"/></g>
   </g>`;
 
 /** The eyes sit a little INTO the glass: a faint, soft shadow under each

@@ -34,6 +34,7 @@
 
 import {
   EYE_H,
+  eyePath,
   H_BUDDY_BASE,
   LID_RY,
   hBuddyBox,
@@ -453,6 +454,8 @@ export function startHBuddy(
   const hlTop = part('highlight-top');
   const hlBottom = part('highlight-bottom');
   const eyeEls = parts<SVGGElement>('eye');
+  const lensEls = parts('lens');
+  let drawnDroop: number | undefined;
   const smileEls = parts('smile');
   const browEls = parts('brow');
   const lowEls = parts('low');
@@ -886,7 +889,8 @@ export function startHBuddy(
       e.layers.forEach((l) => {
         const w = clamp(l.w.x, 0, 1);
         const t = (now - l.t0) / 1000;
-        addInto(target, l.def.live?.(t), w * lively);
+        const rested = l.def === STATES.idle ? lively : 1;
+        addInto(target, l.def.live?.(t), w * rested);
         if (l.def.enter && t < 3) addInto(target, l.def.enter(t), w);
       });
       e.cues = e.cues.filter((c) => now - c.t0 < 1500);
@@ -1068,12 +1072,20 @@ export function startHBuddy(
       tint.style.opacity = (0.32 * clamp(P.brand, 0, 1)).toFixed(3);
       if (tintHex) tint.style.backgroundColor = tintHex;
     }
+    const droop = Math.round(clamp(P.droop, 0, 1) * 1000) / 1000;
+    if (droop !== drawnDroop) {
+      drawnDroop = droop;
+      lensEls.forEach((el) => el.setAttribute('d', eyePath(droop)));
+    }
+    // an eye that droop has closed has nothing left for the other lids to cut
+    const lids = 1 - droop;
     for (let i = 0; i < 2; i++) {
       const el = eyeEls[i];
       if (!el) continue;
       const side = i === 0 ? -1 : 1;
       const eye = eyeOnSphere(side, P.yaw, P.pitch);
-      const lid = clamp(P.lid + (i === 0 ? P.lidL : P.lidR) + blink, 0, 1);
+      const lid =
+        lids * clamp(P.lid + (i === 0 ? P.lidL : P.lidR) + blink, 0, 1);
       const open = clamp(1 - lid * 0.94, 0.06, 1);
       // wide: taller and rounder (surprise, awe, a raised brow)
       const wide = clamp(P.wide + (i === 0 ? P.wideL : P.wideR), -0.3, 0.6);
@@ -1088,11 +1100,15 @@ export function startHBuddy(
       // lower lid: curved (smile) and flat (squint)
       smileEls[i]?.setAttribute(
         'cy',
-        (10.7 - clamp(P.smile, 0, 1.1) * 7.2).toFixed(2)
+        (10.7 - lids * clamp(P.smile, 0, 1.1) * 7.2).toFixed(2)
       );
       lowEls[i]?.setAttribute(
         'cy',
-        (EYE_H / 2 + LID_RY - clamp(P.low, 0, 0.8) * EYE_H * 0.55).toFixed(2)
+        (
+          EYE_H / 2 +
+          LID_RY -
+          lids * clamp(P.low, 0, 0.8) * EYE_H * 0.55
+        ).toFixed(2)
       );
       // upper lid tilt; fades as the eye closes so a closed eye stays a line
       const b = clamp(i === 0 ? P.browL : P.browR, -1, 1) * open;
