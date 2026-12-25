@@ -75,6 +75,11 @@
             "type": "boolean",
             "default": "true",
             "description": "Show days from adjacent months"
+          },
+          {
+            "name": "navLabels",
+            "type": "Partial<CalendarNavLabels>",
+            "description": "Names of the arrow buttons for screen readers, for i18n. Keys: previousMonth, nextMonth, previousYear, nextYear, previousYears, nextYears. The month and weekday names come from locale."
           }
         ]
       }

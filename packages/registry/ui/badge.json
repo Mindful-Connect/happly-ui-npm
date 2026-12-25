@@ -102,12 +102,18 @@
         "description": "Badge.Group without maxVisible shows all badges with no toggle.",
         "code": "<Badge.Group\n  variant=\"filled\"\n  items={[\n    { label: 'Design', color: 'purple' },\n    { label: 'Code', color: 'blue' },\n    { label: 'Ship', color: 'green' },\n  ]}\n/>",
         "stories": ["GroupExpanded"]
+      },
+      {
+        "title": "Long name",
+        "description": "A name longer than its row wraps, and the badge grows.",
+        "code": "<Badge.Root>Agriculture, agri-food and seafood processing</Badge.Root>",
+        "stories": ["LongName"]
       }
     ],
     "api": [
       {
         "name": "Badge.Root",
-        "description": "The main badge container component.",
+        "description": "The main badge container component. A long name wraps inside its row and the badge grows. For a height below the default, pass min-h-0 with it.",
         "props": [
           {
             "name": "variant",

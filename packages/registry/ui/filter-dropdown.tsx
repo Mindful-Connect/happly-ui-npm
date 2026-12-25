@@ -62,6 +62,8 @@ const FilterDropdownContent = React.forwardRef<
         className={cn(
           // base
           'bg-bg-white-0 shadow-regular-md ring-stroke-soft-200 z-50 w-[314px] overflow-hidden rounded-2xl ring-1 ring-inset',
+          // stays off the edges of a 320px screen
+          'max-w-[var(--radix-popover-content-available-width)]',
           'flex flex-col',
           // animation
           'data-[state=open]:animate-in data-[state=closed]:animate-out',
