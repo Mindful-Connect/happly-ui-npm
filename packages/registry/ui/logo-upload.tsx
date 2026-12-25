@@ -20,12 +20,14 @@ const logoUploadVariants = tv({
       'flex flex-col items-start gap-5 p-4 @[350px]:flex-row @[350px]:items-center',
     ],
     preview: 'shrink-0',
-    content: 'flex min-w-0 flex-1 flex-col gap-4',
+    content: 'flex min-w-0 flex-1 flex-col gap-4 @max-[350px]:w-full',
     header: 'flex flex-col gap-2',
     title: 'text-label-sm text-text-strong-950',
     description:
       'flex flex-col gap-1.5 text-paragraph-xs text-text-sub-600 text-pretty break-words',
-    actions: 'flex items-center',
+    // On phones the buttons fill the row in equal shares.
+    actions:
+      'flex items-center max-sm:w-full max-sm:flex-wrap max-sm:*:min-w-fit max-sm:*:flex-1',
   },
 });
 

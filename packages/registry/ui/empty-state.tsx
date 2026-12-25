@@ -46,7 +46,10 @@ export const emptyStateVariants = tv({
     root: 'relative flex flex-col items-center justify-center text-center',
     title: 'text-text-sub-600 max-w-full text-balance break-words',
     description: 'w-full max-w-xs text-text-sub-600 text-pretty break-words',
-    actions: 'flex items-center',
+    // On phones the buttons fill the row: equal shares, or one under the other
+    // when a label needs more room than its share.
+    actions:
+      'flex items-center max-sm:w-full max-sm:flex-wrap max-sm:*:min-w-fit max-sm:*:flex-1',
   },
   variants: {
     size: {

@@ -131,6 +131,32 @@ export const Basic = {
   ),
 };
 
+export const BottomSheet = {
+  render: () => (
+    <Drawer.Root>
+      <Drawer.Trigger asChild>
+        <Button.Root variant='neutral' mode='stroke'>
+          Open sheet
+        </Button.Root>
+      </Drawer.Trigger>
+      <Drawer.Content side='bottom'>
+        <Drawer.Header closeLabel='Close filters'>
+          <Drawer.Title>Filters</Drawer.Title>
+        </Drawer.Header>
+        <Drawer.Body className='text-paragraph-sm text-text-sub-600 min-h-0 overflow-y-auto p-5'>
+          The sheet is as high as its content, up to 85% of the screen. Longer
+          content scrolls here while the header and footer stay in place.
+        </Drawer.Body>
+        <Drawer.Footer>
+          <Drawer.Close asChild>
+            <Button.Root className='w-full'>Show results</Button.Root>
+          </Drawer.Close>
+        </Drawer.Footer>
+      </Drawer.Content>
+    </Drawer.Root>
+  ),
+};
+
 export const Demo = {
   render: () => (
     <Drawer.Root>
