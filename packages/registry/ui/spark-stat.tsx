@@ -71,7 +71,7 @@ function SparkStat({
         </WidgetCard.Title>
       </WidgetCard.Header>
       <WidgetCard.Content className='flex items-center justify-between gap-4'>
-        <div className='flex items-center gap-2'>
+        <div className='flex shrink-0 items-center gap-2'>
           <span className='text-title-h5 text-text-strong-950 tabular-nums'>
             {value.toLocaleString()}
           </span>
@@ -86,8 +86,9 @@ function SparkStat({
             </span>
           )}
         </div>
-        {/* The pill states the change; the line only shows its shape. */}
-        <div aria-hidden className='h-10 w-[140px] shrink-0'>
+        {/* The pill states the change; the line only shows its shape, so it is
+            the one to give way in a narrow card. */}
+        <div aria-hidden className='h-10 w-[140px] min-w-0'>
           <ResponsiveContainer width='100%' height='100%'>
             {/* aria-hidden above, so recharts' keyboard layer would only make
                 a click ring the chart. */}
