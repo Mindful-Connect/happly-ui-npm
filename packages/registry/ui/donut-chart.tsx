@@ -249,7 +249,13 @@ function DonutChart({
                   ? undefined
                   : () => canHover() && setHovered(item.label)
               }
-              onMouseLeave={singleCategory ? undefined : () => setHovered(null)}
+              // Touch screens send mouseleave right after a tap, which would
+              // clear the segment the tap just featured.
+              onMouseLeave={
+                singleCategory
+                  ? undefined
+                  : () => canHover() && setHovered(null)
+              }
               // No hover on a touch screen: a tap features the segment in the
               // centre instead, and a second tap lets it go.
               onClick={
