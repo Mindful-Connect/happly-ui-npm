@@ -409,3 +409,36 @@ export const ComposedGroup = {
     return <InfoGrid.Group className='w-[960px]' rows={rows} />;
   },
 };
+
+export const PairWhenNarrow = {
+  render: () => {
+    const text = 'text-paragraph-sm text-text-sub-600';
+    const rows: InfoGridGroupRow[] = [
+      {
+        pairWhenNarrow: true,
+        items: [
+          {
+            icon: <RiHeartLine />,
+            label: 'Category',
+            children: <p className={text}>SaaS</p>,
+          },
+          {
+            icon: <RiMapPinLine />,
+            label: 'Location',
+            children: <p className={text}>Vancouver, BC</p>,
+          },
+          {
+            icon: <RiGlobalLine />,
+            label: 'Website',
+            children: <p className={text}>www.happly.ai</p>,
+          },
+        ],
+      },
+    ];
+    return (
+      <div className='w-[360px] max-w-full'>
+        <InfoGrid.Group rows={rows} />
+      </div>
+    );
+  },
+};

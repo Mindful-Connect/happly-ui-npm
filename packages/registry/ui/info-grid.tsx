@@ -95,7 +95,24 @@ type InfoGridGroupRow = {
   items: InfoGridGroupItem[];
   /** Total number of grid columns for this row. When set, the row uses CSS grid instead of flex. */
   columns?: number;
+  /** From 256px (`@3xs`) to the `@lg` width, pair the items two to a line, an
+   * odd last one at full width, instead of stacking every one. Narrower than
+   * that they still stack. Off by default. */
+  pairWhenNarrow?: boolean;
 };
+
+/** A cell's span, padding and borders while a `pairWhenNarrow` row pairs. */
+function pairedCellClass(index: number, count: number) {
+  const startsLine = index % 2 === 0;
+  const isLast = index === count - 1;
+  return cn(
+    '@3xs:px-4 @lg:px-5',
+    startsLine && isLast && '@3xs:col-span-2 @lg:col-span-1',
+    startsLine && !isLast && '@3xs:border-r',
+    // Nothing sits under the last line, so no divider there.
+    index === count - 2 && startsLine && '@3xs:border-b-0!'
+  );
+}
 
 type InfoGridGroupProps = Omit<
   React.ComponentPropsWithoutRef<'div'>,
@@ -111,28 +128,25 @@ const InfoGridGroup = React.forwardRef<HTMLDivElement, InfoGridGroupProps>(
         {rows.map((row, rowIndex) => (
           <InfoGridRow
             key={rowIndex}
-            className={
-              row.columns
-                ? cn(
-                    '@lg:grid',
-                    row.columns === 2 && '@lg:grid-cols-2',
-                    row.columns === 3 && '@lg:grid-cols-3',
-                    row.columns === 4 && '@lg:grid-cols-4'
-                  )
-                : undefined
-            }
+            className={cn(
+              row.pairWhenNarrow && '@3xs:grid @3xs:grid-cols-2 @lg:flex',
+              row.columns && [
+                '@lg:grid',
+                row.columns === 2 && '@lg:grid-cols-2',
+                row.columns === 3 && '@lg:grid-cols-3',
+                row.columns === 4 && '@lg:grid-cols-4',
+              ]
+            )}
           >
             {row.items.map((item, cellIndex) => (
               <InfoGridCell
                 key={cellIndex}
-                className={
-                  item.span && item.span > 1
-                    ? cn(
-                        item.span === 2 && '@lg:col-span-2',
-                        item.span === 3 && '@lg:col-span-3'
-                      )
-                    : undefined
-                }
+                className={cn(
+                  row.pairWhenNarrow &&
+                    pairedCellClass(cellIndex, row.items.length),
+                  item.span === 2 && '@lg:col-span-2',
+                  item.span === 3 && '@lg:col-span-3'
+                )}
               >
                 <KeyIcon.Root icon={item.icon} />
                 <div className='text-paragraph-sm text-text-sub-600 flex flex-col items-start gap-1 text-pretty'>

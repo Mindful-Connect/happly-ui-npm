@@ -55,7 +55,7 @@ const ModalOverlay = React.forwardRef<
       ref={forwardedRef}
       className={cn(
         // base
-        'bg-overlay fixed inset-0 z-50 flex flex-col items-center justify-center overflow-y-auto p-4 backdrop-blur-[10px]',
+        'bg-overlay fixed inset-0 z-50 flex flex-col items-center overflow-y-auto p-4 backdrop-blur-[10px]',
         // animation — enter 200ms, exit 150ms, ease-out both ways, matching
         // every other overlay in the set.
         'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:duration-200 data-[state=open]:ease-out',
@@ -103,9 +103,14 @@ const ModalContent = React.forwardRef<
         <ModalOverlay className={overlayClassName}>
           <DialogPrimitive.Content
             ref={forwardedRef}
+            // Radix hides the page behind but leaves aria-modal unset.
+            aria-modal='true'
             className={cn(
-              // base — 16, the radius of every menu and popover too (U39)
-              'relative w-full max-w-[400px]',
+              // base — 16, the radius of every menu and popover too (U39). Never
+              // shrinks: on a short screen the overlay scrolls instead. Auto
+              // margins centre it and, unlike `justify-center`, keep its top
+              // reachable.
+              'relative my-auto w-full max-w-[400px] shrink-0',
               'bg-bg-white-0 shadow-regular-md rounded-2xl',
               // focus
               'focus:outline-none',

@@ -216,7 +216,10 @@ const FileCardName = React.forwardRef<
   return (
     <p
       ref={forwardedRef}
-      className={cn('text-label-sm text-text-strong-950 truncate', className)}
+      className={cn(
+        'text-label-sm text-text-strong-950 max-w-full truncate',
+        className
+      )}
       // file names truncate — keep the full name reachable on hover
       title={title ?? (typeof children === 'string' ? children : undefined)}
       {...rest}
@@ -237,7 +240,7 @@ const FileCardMeta = React.forwardRef<
     <p
       ref={forwardedRef}
       className={cn(
-        'text-paragraph-xs text-text-sub-600 truncate tabular-nums',
+        'text-paragraph-xs text-text-sub-600 max-w-full truncate tabular-nums',
         className
       )}
       {...rest}
@@ -257,7 +260,10 @@ const FileCardHint = React.forwardRef<
       ref={forwardedRef}
       // Hints are read ("Use a horizontal image…"): #525866, not the
       // decorative #99A0AE (HW-756 U22).
-      className={cn('text-paragraph-xs text-text-sub-600 truncate', className)}
+      className={cn(
+        'text-paragraph-xs text-text-sub-600 max-w-full truncate',
+        className
+      )}
       {...rest}
     />
   );

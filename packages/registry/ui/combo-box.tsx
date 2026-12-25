@@ -22,6 +22,8 @@ type ComboBoxOption = {
   label: string;
   /** Optional icon — a React component (e.g. Remix icon) or an image URL string */
   icon?: React.ElementType | string;
+  /** Optional action at the end of the row, shown while it is not selected. */
+  trailing?: React.ReactNode;
 };
 
 // ─── Context ────────────────────────────────────────────────
@@ -115,6 +117,9 @@ type ComboBoxRootProps = {
    * values render as tags using the value as the label. Pass `options=[]`
    * for a pure free-form chip input — no dropdown, just type and press Enter. */
   creatable?: boolean;
+  /** With `creatable`, keep the dropdown when `options` is empty: it shows
+   * `emptyMessage` and offers what is typed, instead of the bare chip input. */
+  openWhenEmpty?: boolean;
   /** Customize the create item's label — defaults to `Add “<query>”`. */
   createLabel?: (query: string) => string;
   /** Callback when popover open state changes */
@@ -137,6 +142,7 @@ function ComboBoxRoot({
   size = 'medium',
   preview = false,
   creatable = false,
+  openWhenEmpty = false,
   createLabel,
   onOpenChange: onOpenChangeProp,
   className,
@@ -198,8 +204,9 @@ function ComboBoxRoot({
   );
 
   const filteredOptions = React.useMemo(() => {
-    if (!search) return options;
-    const lower = search.toLowerCase();
+    // Trimmed like `createItem`: phone keyboards add a space after a word.
+    const lower = search.trim().toLowerCase();
+    if (!lower) return options;
     return options.filter((o) => o.label.toLowerCase().includes(lower));
   }, [options, search]);
 
@@ -280,7 +287,7 @@ function ComboBoxRoot({
     return value.some((v) => v.toLowerCase() === lower);
   }, [creatable, search, value]);
 
-  const pureFreeform = creatable && options.length === 0;
+  const pureFreeform = creatable && options.length === 0 && !openWhenEmpty;
 
   const commitCreate = React.useCallback(() => {
     if (!createItem) return;
@@ -738,6 +745,11 @@ function ComboBoxItem({
           <span className='line-clamp-1' title={option?.label ?? itemValue}>
             {option?.label ?? itemValue}
           </span>
+          {!selected && option?.trailing ? (
+            <span className='absolute top-1/2 right-2 z-10 flex -translate-y-1/2'>
+              {option.trailing}
+            </span>
+          ) : null}
         </>
       )}
       {showIndicator && <ComboBoxItemIndicator selected={selected} />}

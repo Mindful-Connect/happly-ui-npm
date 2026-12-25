@@ -50,6 +50,11 @@ export const tabMenuHorizontalVariants = tv({
       primary: {},
       neutral: {},
     },
+    size: {
+      medium: {},
+      // a 36px pill, for a second row of tabs inside a page
+      small: { item: 'h-9' },
+    },
     selected: {
       true: {},
       false: {},
@@ -97,6 +102,7 @@ export const tabMenuHorizontalVariants = tv({
   ],
   defaultVariants: {
     variant: 'neutral',
+    size: 'medium',
     selected: false,
   },
 });
@@ -185,9 +191,9 @@ type TabMenuHorizontalItemProps = TabMenuHorizontalSharedProps &
 const TabMenuHorizontalItem = React.forwardRef<
   HTMLButtonElement,
   TabMenuHorizontalItemProps
->(({ children, className, variant, selected, ...rest }, ref) => {
+>(({ children, className, variant, size, selected, ...rest }, ref) => {
   const uniqueId = React.useId();
-  const { item } = tabMenuHorizontalVariants({ variant, selected });
+  const { item } = tabMenuHorizontalVariants({ variant, size, selected });
 
   const sharedProps: TabMenuHorizontalSharedProps = { variant };
 
@@ -264,6 +270,7 @@ type TabMenuHorizontalComposedProps = Omit<
 > & {
   value: string;
   onValueChange?: (value: string) => void;
+  size?: VariantProps<typeof tabMenuHorizontalVariants>['size'];
   items: {
     label: string;
     value: string;
@@ -278,6 +285,7 @@ function TabMenuHorizontalComposed({
   onValueChange,
   items,
   variant,
+  size,
   ...rest
 }: TabMenuHorizontalComposedProps) {
   return (
@@ -286,6 +294,7 @@ function TabMenuHorizontalComposed({
         <TabMenuHorizontalItem
           key={tab.value}
           variant={variant}
+          size={size}
           selected={value === tab.value}
           disabled={tab.disabled}
           onClick={() => onValueChange?.(tab.value)}

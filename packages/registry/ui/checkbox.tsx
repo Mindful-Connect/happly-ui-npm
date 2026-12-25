@@ -46,11 +46,11 @@ function IconIndeterminate({ ...rest }: React.SVGProps<SVGSVGElement>) {
 const FILL_CLASSES = {
   primary: {
     outer: [
-      'group-hover/checkbox:group-data-[state=checked]/checkbox:fill-primary-darker',
-      'group-hover/checkbox:group-data-[state=indeterminate]/checkbox:fill-primary-darker',
+      'group-hover/checkbox:group-data-[state=checked]/checkbox:fill-primary-hover',
+      'group-hover/checkbox:group-data-[state=indeterminate]/checkbox:fill-primary-hover',
       'group-focus-visible/checkbox:fill-primary-base',
-      'group-focus-visible/checkbox:group-data-[state=checked]/checkbox:fill-primary-dark',
-      'group-focus-visible/checkbox:group-data-[state=indeterminate]/checkbox:fill-primary-dark',
+      'group-focus-visible/checkbox:group-data-[state=checked]/checkbox:fill-primary-hover',
+      'group-focus-visible/checkbox:group-data-[state=indeterminate]/checkbox:fill-primary-hover',
       'group-data-[state=checked]/checkbox:fill-primary-base',
       'group-data-[state=indeterminate]/checkbox:fill-primary-base',
     ],

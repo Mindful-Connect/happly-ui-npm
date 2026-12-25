@@ -88,7 +88,7 @@ function StatStripItem({
           {roundedDelta == null ? null : (
             <span
               className={cn(
-                'text-subheading-2xs rounded-full px-2 py-1 tracking-[-0.11px] tabular-nums',
+                'text-subheading-2xs rounded-full px-2 py-1 tracking-normal tabular-nums',
                 BADGE[displayedTrend]
               )}
             >

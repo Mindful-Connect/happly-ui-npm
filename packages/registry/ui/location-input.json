@@ -74,8 +74,8 @@
           },
           {
             "name": "onLocationChange",
-            "type": "(location: LocationRequest) => void",
-            "description": "Callback when a location is selected or cleared."
+            "type": "(location: LocationRequest, pick?: LocationPick) => void",
+            "description": "Callback when a location is selected or cleared. On a selection, `pick` carries the full description and address components, such as the postal code."
           },
           {
             "name": "placeholder",
@@ -128,6 +128,18 @@
             "name": "trailing",
             "type": "ReactNode",
             "description": "Optional slot rendered inside the input wrapper after the input. Used by `Multi` to inline a per-row remove button; can also hold custom adornments."
+          },
+          {
+            "name": "emptyMessage",
+            "type": "string | ((search: string) => string)",
+            "default": "English message",
+            "description": "Shown when a search finds nothing. Pass a function to use the search text, or a translated string"
+          },
+          {
+            "name": "suggestionsLabel",
+            "type": "string",
+            "default": "'Address suggestions'",
+            "description": "Accessible name of the list of suggestions"
           }
         ]
       },

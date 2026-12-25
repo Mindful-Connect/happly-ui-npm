@@ -58,6 +58,12 @@
         "description": "Individual tabs can be disabled.",
         "code": "<TabMenuHorizontal.Item disabled>\n  <span>Disabled</span>\n</TabMenuHorizontal.Item>",
         "stories": ["Disabled"]
+      },
+      {
+        "title": "Small",
+        "description": "A 36px pill, for a second row of tabs inside a page.",
+        "code": "<TabMenuHorizontal.Composed\n  size=\"small\"\n  value={value}\n  onValueChange={setValue}\n  items={[\n    { label: 'Overview', value: 'overview' },\n    { label: 'Comments', value: 'comments', count: 5 },\n  ]}\n/>",
+        "stories": ["Small"]
       }
     ],
     "api": [
@@ -87,6 +93,12 @@
             "name": "disabled",
             "type": "boolean",
             "description": "Disables the tab"
+          },
+          {
+            "name": "size",
+            "type": "'medium' | 'small'",
+            "default": "'medium'",
+            "description": "`small` is a 36px pill, for a second row of tabs inside a page"
           }
         ]
       },
@@ -131,6 +143,12 @@
             "name": "items",
             "type": "{ label: string; value: string; disabled?: boolean; icon?: React.ElementType; count?: number }[]",
             "description": "Array of tab definitions"
+          },
+          {
+            "name": "size",
+            "type": "'medium' | 'small'",
+            "default": "'medium'",
+            "description": "Size of every tab"
           }
         ]
       }
