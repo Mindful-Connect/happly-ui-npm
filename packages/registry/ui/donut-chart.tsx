@@ -202,11 +202,13 @@ function DonutChart({
     cursor -= shares[i] * span;
     return [{ item, i, startAngle, endAngle: cursor }];
   });
-  // Single-category mode removes hover handlers, so clear any earlier hover
-  // before multiple categories return without a mouse-leave to reset it.
+  // New data can remove the hovered or tapped segment, or leave one category
+  // without hover handlers. No mouse-leave follows, so clear it here.
+  const hoverIsDrawn =
+    !singleCategory && positiveItems.some((item) => item.label === hovered);
   React.useEffect(() => {
-    if (singleCategory) setHovered(null);
-  }, [singleCategory]);
+    if (!hoverIsDrawn) setHovered(null);
+  }, [hoverIsDrawn]);
   const isFeatured = (label: string) =>
     label === highlighted || label === hovered;
   // The centre holds one segment, so the hovered one takes it over.
