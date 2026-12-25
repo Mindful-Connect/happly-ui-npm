@@ -102,6 +102,7 @@ export const KEYS = [
   'bobR',
   'drain',
   'brand',
+  'droop',
 ] as const;
 export type Key = (typeof KEYS)[number];
 export type Pose = Record<Key, number>;
@@ -132,6 +133,7 @@ export const NEUTRAL: Pose = {
   bobR: 0,
   drain: 0,
   brand: 0,
+  droop: 0,
 };
 
 /** The brightest the aurora may get. */
@@ -178,10 +180,81 @@ export const addInto = (into: Pose, d: Delta | undefined, w = 1) => {
   for (const k in d) into[k as Key] += (d[k as Key] as number) * w;
 };
 
-const breathe = (t: number, amp = 0.008): Delta => ({
-  sy: amp * Math.sin(2 * Math.PI * 0.24 * t),
-  sx: -amp * 0.5 * Math.sin(2 * Math.PI * 0.24 * t),
+const breathe = (t: number): Delta => ({
+  sy: 0.008 * Math.sin(2 * Math.PI * 0.24 * t),
+  sx: -0.004 * Math.sin(2 * Math.PI * 0.24 * t),
 });
+
+// ── dozing off ─────────────────────────────────────────────────────────────
+/** A value that eases from point to point: [seconds, value], in order. */
+const along = (t: number, points: [number, number][]) => {
+  const i = points.findIndex(([at]) => at > t);
+  if (i === 0) return points[0][1];
+  if (i < 0) return points[points.length - 1][1];
+  const [t0, from] = points[i - 1];
+  const [t1, to] = points[i];
+  return from + (to - from) * smooth((t - t0) / (t1 - t0));
+};
+
+/** Heavy lids: a slow blink that only half reopens, then they give in. */
+const LIDS_FALL: [number, number][] = [
+  [0, 0.15],
+  [1.1, 0.42],
+  [1.8, 0.96],
+  [2.1, 0.96],
+  [3.2, 0.5],
+  [4.4, 0.62],
+  [6.2, 1],
+];
+/** The head follows the lids down, a beat later. */
+const HEAD_FALLS: [number, number][] = [
+  [0, 0.04],
+  [1.3, 0.07],
+  [2.2, 0.15],
+  [3.4, 0.09],
+  [4.8, 0.14],
+  [7.4, 0.3],
+];
+const ASLEEP_AT = 7.4;
+/** Every so often H stirs: the head sinks, lifts, the eyes open a crack and
+ *  close again. */
+const STIR_EVERY = 17;
+const LIDS_STIR: [number, number][] = [
+  [10.6, 1],
+  [12, 0.66],
+  [12.9, 0.7],
+  [15, 1],
+];
+const HEAD_STIRS: [number, number][] = [
+  [9, 0.3],
+  [10.6, 0.36],
+  [12.2, 0.16],
+  [13.2, 0.17],
+  [16, 0.3],
+];
+
+/** A resting breath, 0 … 1: in, then out a little slower. */
+const restingBreath = (t: number) => {
+  const p = (t / 4.4) % 1;
+  const turn = p < 0.42 ? p / 0.84 : 0.5 + (p - 0.42) / 1.16;
+  return (1 - Math.cos(2 * Math.PI * turn)) / 2;
+};
+
+const dozing = (t: number): Delta => {
+  const since = (t - ASLEEP_AT) % STIR_EVERY;
+  const falling = t < ASLEEP_AT;
+  const lids = falling ? along(t, LIDS_FALL) : along(since, LIDS_STIR);
+  const head = falling ? along(t, HEAD_FALLS) : along(since, HEAD_STIRS);
+  const breath = restingBreath(t);
+  return {
+    droop: lids - 1,
+    pitch: head - 0.3 - 0.035 * breath,
+    by: 5 * (head - 0.3) - 0.7 * breath,
+    roll: 14 * (head - 0.3) + 0.5 * Math.sin((2 * Math.PI * t) / 11),
+    sx: 0.012 * breath,
+    sy: 0.026 * breath,
+  };
+};
 
 // ── the face ──────────────────────────────────────────────────────────────
 // H has no mouth, no brows and nothing stuck on top: only the circle and
@@ -191,6 +264,7 @@ const breathe = (t: number, amp = 0.008): Delta => ({
 //              − = inner corner drops (focused, determined, a bit cross)
 //   low        lower lid rises flat (squint: effort, suspicion, a laugh)
 //   smile      lower lid curves up into a crescent (happy, warm, proud)
+//   droop      upper lid slides down over the eye to a soft line (sleepy)
 //   wide/L/R   eye grows taller and rounder (surprise, awe, a raised brow)
 // plus where the eyes look and how the body and colours move.
 const brow = (v: number): Delta => ({ browL: v, browR: v });
@@ -308,11 +382,21 @@ export const STATES: Record<HBuddyMood, StateDef> = {
     pose: { lid: 1, smile: 0.6, yaw: 0.5, pitch: 0.12, speed: 5 },
     gaze: 'front',
   },
-  // nobody around: eyes closed into soft downturned lines, slow breath
+  // nobody around, or a long wait: H dozes off, breathes, stirs now and then
   sleep: {
-    pose: { lid: 0.96, ...brow(0.2), pitch: 0.25, by: 1.5, speed: 2, sat: 0.9 },
+    pose: {
+      droop: 1,
+      // one lid is always a little heavier
+      lidR: 0.15,
+      tilt: 4,
+      pitch: 0.3,
+      roll: 4,
+      by: 1.5,
+      speed: 3,
+      sat: 0.94,
+    },
     gaze: 'front',
-    live: (t) => breathe(t * 0.6, 0.02),
+    live: dozing,
   },
   // the pointer left: eyes round, searching side to side
   seek: {
@@ -825,6 +909,7 @@ export function tuneFor(k: Key): [number, number] {
   if (k === 'speed' || k === 'sat') return [1.4, 1];
   if (k === 'yaw' || k === 'pitch') return [0.32, 0.95];
   if (k === 'lid' || k === 'lidL' || k === 'lidR') return [0.07, 1];
+  if (k === 'droop') return [0.24, 1];
   if (k === 'by' || k === 'sx' || k === 'sy') return [0.22, 0.92];
   return [0.18, 1];
 }
