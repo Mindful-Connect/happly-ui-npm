@@ -29,7 +29,8 @@
 //
 // H is decorative and hidden from assistive tech: the text beside it must say
 // the same thing. Reduced motion: postures land at once; no reactions, moments
-// or blinks. The loop rests while H is off screen.
+// or blinks. The loop rests while H is off screen, and an idle H left alone
+// settles after a few seconds and rests too, until something moves.
 
 import {
   EYE_H,
@@ -261,9 +262,15 @@ function shared(start: () => () => void) {
   };
 }
 
+/** Every H at rest, waiting for the pointer to move. */
+const resters = new Set<() => void>();
+
 const trackPointer = shared(() => {
-  const onMove = (e: PointerEvent) =>
-    (look.pointer = { x: e.clientX, y: e.clientY, at: performance.now() });
+  const onMove = (e: PointerEvent) => {
+    look.pointer = { x: e.clientX, y: e.clientY, at: performance.now() };
+    resters.forEach((wakeUp) => wakeUp());
+    resters.clear();
+  };
   window.addEventListener('pointermove', onMove, { passive: true });
   return () => window.removeEventListener('pointermove', onMove);
 });
@@ -290,6 +297,13 @@ const trackCaret = shared(() => {
     document.removeEventListener('focusout', onBlur, true);
   };
 });
+
+/** An idle H with nothing going on settles after this long, over this long. */
+const REST_AFTER_MS = 6000;
+const SETTLE_S = 1.4;
+const STIR_S = 0.6;
+const atRest = (s: Spring) =>
+  Math.abs(s.x - s.t) < 0.001 && Math.abs(s.v) < 0.001;
 
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 type Engine = {
@@ -340,6 +354,10 @@ type Engine = {
   scrollKick: number;
   tilt: [number, number] | null;
   succeeded: boolean;
+  /** 0: lively, 1: settled and still. */
+  settled: number;
+  /** The last thing that happened to H itself. */
+  stirredAt: number;
 };
 
 function createEngine(): Engine {
@@ -394,6 +412,8 @@ function createEngine(): Engine {
     scrollKick: 0,
     tilt: null,
     succeeded: false,
+    settled: 0,
+    stirredAt: 0,
   };
 }
 
@@ -440,12 +460,16 @@ export function startHBuddy(
   const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   const emit = (event: HBuddyEvent) => live.onEvent?.(event);
 
-  // ── the loop: rests off screen, and once a still H has its posture ───────
+  // ── the loop: rests off screen, once a still H has its posture, and once an
+  // idle H has settled ──────────────────────────────────────────────────────
   let raf = 0;
   let onScreen = true;
   let stopped = false;
   const wake = () => {
     if (!raf && !stopped) raf = requestAnimationFrame(frame);
+  };
+  const wakeIfSeen = () => {
+    if (onScreen) wake();
   };
 
   const ctxToward = (target?: Element | null): Ctx => {
@@ -467,6 +491,8 @@ export function startHBuddy(
     const now = performance.now();
     e.acts.forEach((a) => (a.rel ??= now));
     e.acts.push({ r, t0: now, ctx, rel: null });
+    e.stirredAt = now;
+    wakeIfSeen();
   };
   const playMoment = (name: HBuddyMoment, target?: Element | null) => {
     emit({ type: 'moment', name, at: performance.now() });
@@ -732,6 +758,7 @@ export function startHBuddy(
   const enter = (s: HBuddyMood, now: number, red: boolean) => {
     const first = e.layers.length === 0;
     e.current = s;
+    e.stirredAt = now;
     emit({ type: 'state', state: s, at: now });
     window.clearTimeout(e.peakTimer);
     if (s === 'success') {
@@ -831,6 +858,18 @@ export function startHBuddy(
       playMoment('yawn');
     }
 
+    // An idle H left alone settles: breathing, glances and blinks fade out.
+    // Not with `aware`, which keeps watching the page, nor while H looks at an
+    // element, which may move.
+    const quiet =
+      st === 'idle' &&
+      !aware &&
+      !red &&
+      !(lookAt && !isDirection(lookAt)) &&
+      now - Math.max(e.stirredAt, look.pointer?.at ?? 0) > REST_AFTER_MS;
+    e.settled = clamp(e.settled + (quiet ? dt / SETTLE_S : -dt / STIR_S), 0, 1);
+    const lively = 1 - smooth(e.settled);
+
     // state layers
     e.layers.forEach((l) => (red ? l.w.snap(l.w.t) : l.w.step(dt)));
     e.layers = e.layers.filter(
@@ -847,7 +886,7 @@ export function startHBuddy(
       e.layers.forEach((l) => {
         const w = clamp(l.w.x, 0, 1);
         const t = (now - l.t0) / 1000;
-        addInto(target, l.def.live?.(t), w);
+        addInto(target, l.def.live?.(t), w * lively);
         if (l.def.enter && t < 3) addInto(target, l.def.enter(t), w);
       });
       e.cues = e.cues.filter((c) => now - c.t0 < 1500);
@@ -914,7 +953,10 @@ export function startHBuddy(
       g = toGaze(look.pointer.x - cx, look.pointer.y - cy);
     } else if (e.tilt) g = e.tilt;
     else {
-      if (now > e.nextGlance) {
+      if (quiet) {
+        e.glance = [0, 0];
+        e.nextGlance = now + rnd(1600, 3400);
+      } else if (now > e.nextGlance) {
         e.glance =
           Math.random() < 0.45 ? [0, 0] : [rnd(-0.6, 0.6), rnd(-0.4, 0.3)];
         e.nextGlance = now + rnd(1600, 3400);
@@ -959,6 +1001,7 @@ export function startHBuddy(
     // blinks: every 2.6–5.8s (in step with the typing), sometimes twice
     let blink = 0;
     if (!red && st !== 'sleep' && st !== 'shy') {
+      if (quiet || e.settled > 0) e.nextBlink = now + rnd(1200, 3000);
       if (now > e.nextBlink) {
         e.blinkAt = now;
         const gaps = e.keyTimes.slice(1).map((k, i) => k - e.keyTimes[i]);
@@ -990,8 +1033,8 @@ export function startHBuddy(
       body.style.transform = `translateY(${(P.by * scale).toFixed(2)}px) rotate(${P.roll.toFixed(2)}deg) scale(${P.sx.toFixed(4)}, ${P.sy.toFixed(4)})`;
     }
     if (!red) {
-      e.a1 = (e.a1 + P.speed * dt) % 360;
-      e.a2 = (e.a2 - P.speed * 0.7 * dt) % 360;
+      e.a1 = (e.a1 + P.speed * lively * dt) % 360;
+      e.a2 = (e.a2 - P.speed * lively * 0.7 * dt) % 360;
     }
     const lx = Math.sin(P.yaw) * 1.6;
     const ly = Math.sin(P.pitch) * 1.6;
@@ -1065,7 +1108,15 @@ export function startHBuddy(
 
     // Reduced motion without `aware`: the posture is set and nothing else can
     // change it, so the loop waits for the next `set`.
-    if (onScreen && (aware || !red)) wake();
+    // A settled H waits for the pointer, or for anything the app tells it.
+    const still =
+      e.settled === 1 &&
+      e.layers.length === 1 &&
+      e.acts.length + e.cues.length === 0 &&
+      now - e.blinkAt > 150 &&
+      [e.gx, e.gy, ...KEYS.map((k) => e.ch[k])].every(atRest);
+    if (still) resters.add(wakeIfSeen);
+    else if (onScreen && (aware || !red)) wake();
   }
 
   // ── what the app tells H ─────────────────────────────────────────────────
@@ -1095,7 +1146,10 @@ export function startHBuddy(
     typeof IntersectionObserver === 'undefined'
       ? null
       : new IntersectionObserver((entries) => {
-          onScreen = entries[entries.length - 1].isIntersecting;
+          const seen = entries[entries.length - 1].isIntersecting;
+          // Lively when it comes into view, however long it waited there.
+          if (seen && !onScreen) e.stirredAt = performance.now();
+          onScreen = seen;
           e.rectDirty = true;
           if (onScreen) wake();
         });
@@ -1131,10 +1185,13 @@ export function startHBuddy(
         t0: performance.now(),
         sign: Math.random() < 0.5 ? -1 : 1,
       });
+      e.stirredAt = performance.now();
+      wakeIfSeen();
     },
     destroy() {
       stopped = true;
       cancelAnimationFrame(raf);
+      resters.delete(wakeIfSeen);
       window.clearTimeout(e.peakTimer);
       stops.forEach((stop) => stop());
     },
