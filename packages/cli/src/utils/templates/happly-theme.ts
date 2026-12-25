@@ -343,19 +343,18 @@ export const HAPPLY_THEME_V4 = `/* HapplyUI Design Tokens — https://ui.happly.
   --color-stable-lighter: var(--color-teal-50);
 
   /* Label and glyph colour for a *filled* status surface. The fill itself is
-     unchanged — only the foreground moves. White measures below the 3:1 floor on
-     the light-end hues (away 1.82:1, teal 1.89:1, verified 2.01:1, success
-     2.36:1, warning 2.79:1), so those carry the dark label instead; the rest keep
-     white. Theme-invariant on purpose: the choice follows the fill's own
-     lightness, and every one of these roles stays light in dark mode too
-     (yellow-600 2.11:1, green-600 2.86:1 against white). */
+     unchanged — only the foreground moves. Orange and green keep white by design
+     decision (2026-12-25), knowing it is below the 3:1 floor (warning 2.79:1,
+     success 2.36:1). The lightest hues carry the dark label (away 1.82:1, teal
+     1.89:1, verified 2.01:1 with white). Theme-invariant on purpose: the choice
+     follows the fill's own lightness in both themes. */
   --color-error-contrast: var(--color-static-white);
   --color-information-contrast: var(--color-static-white);
   --color-feature-contrast: var(--color-static-white);
   --color-highlighted-contrast: var(--color-static-white);
   --color-faded-contrast: var(--color-static-white);
-  --color-warning-contrast: var(--color-static-black);
-  --color-success-contrast: var(--color-static-black);
+  --color-warning-contrast: var(--color-static-white);
+  --color-success-contrast: var(--color-static-white);
   --color-away-contrast: var(--color-static-black);
   --color-verified-contrast: var(--color-static-black);
   --color-stable-contrast: var(--color-static-black);
@@ -1611,19 +1610,18 @@ export const HAPPLY_THEME_V3 = `/* HapplyUI Design Tokens — https://ui.happly.
   --color-stable-lighter: var(--color-teal-50);
 
   /* Label and glyph colour for a *filled* status surface. The fill itself is
-     unchanged — only the foreground moves. White measures below the 3:1 floor on
-     the light-end hues (away 1.82:1, teal 1.89:1, verified 2.01:1, success
-     2.36:1, warning 2.79:1), so those carry the dark label instead; the rest keep
-     white. Theme-invariant on purpose: the choice follows the fill's own
-     lightness, and every one of these roles stays light in dark mode too
-     (yellow-600 2.11:1, green-600 2.86:1 against white). */
+     unchanged — only the foreground moves. Orange and green keep white by design
+     decision (2026-12-25), knowing it is below the 3:1 floor (warning 2.79:1,
+     success 2.36:1). The lightest hues carry the dark label (away 1.82:1, teal
+     1.89:1, verified 2.01:1 with white). Theme-invariant on purpose: the choice
+     follows the fill's own lightness in both themes. */
   --color-error-contrast: var(--color-static-white);
   --color-information-contrast: var(--color-static-white);
   --color-feature-contrast: var(--color-static-white);
   --color-highlighted-contrast: var(--color-static-white);
   --color-faded-contrast: var(--color-static-white);
-  --color-warning-contrast: var(--color-static-black);
-  --color-success-contrast: var(--color-static-black);
+  --color-warning-contrast: var(--color-static-white);
+  --color-success-contrast: var(--color-static-white);
   --color-away-contrast: var(--color-static-black);
   --color-verified-contrast: var(--color-static-black);
   --color-stable-contrast: var(--color-static-black);

@@ -98,7 +98,7 @@ export const badgeVariants = tv({
     {
       variant: 'filled',
       color: 'orange',
-      class: { root: 'bg-orange-500 text-static-black' },
+      class: { root: 'bg-orange-500' },
     },
     {
       variant: 'filled',
@@ -109,7 +109,7 @@ export const badgeVariants = tv({
     {
       variant: 'filled',
       color: 'green',
-      class: { root: 'bg-green-500 text-static-black' },
+      class: { root: 'bg-green-500' },
     },
     {
       variant: 'filled',
