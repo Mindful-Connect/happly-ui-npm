@@ -26,6 +26,9 @@ export const progressBarVariants = tv({
       primary: {
         progress: 'bg-primary-base',
       },
+      neutral: {
+        progress: 'bg-bg-strong-950',
+      },
     },
     indeterminate: {
       true: {

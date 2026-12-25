@@ -60,6 +60,8 @@ type PhoneInputProps = Omit<
   hasError?: boolean;
   /** RHF field name for the country code (enables auto-binding for country) */
   countryName?: string;
+  /** Name of the country select for screen readers, announced before the dial code. */
+  countryLabel?: string;
 };
 
 const formatNorthAmericanNationalNumber = (digits: string): string => {
@@ -102,6 +104,7 @@ const PhoneInputRoot = React.forwardRef<HTMLInputElement, PhoneInputProps>(
       placeholder = '(555) 000-0000',
       disabled,
       countryName,
+      countryLabel = 'Country',
       onBlur: onBlurProp,
       ...rest
     },
@@ -193,7 +196,8 @@ const PhoneInputRoot = React.forwardRef<HTMLInputElement, PhoneInputProps>(
           const cc = newIso2.toUpperCase() as CountryCode;
           const maxLen = cc === 'US' || cc === 'CA' ? 10 : 15;
           const trimmed = digits.slice(0, maxLen);
-          const e164 = `+${countryData.dialCode}${trimmed}`;
+          // No digits is an empty field, not a bare "+1" that fails validation.
+          const e164 = trimmed ? `+${countryData.dialCode}${trimmed}` : '';
           setDisplayValue(formatNationalDigits(trimmed, cc));
           lastEmittedRef.current = e164;
           onValueChange?.(e164);
@@ -279,7 +283,7 @@ const PhoneInputRoot = React.forwardRef<HTMLInputElement, PhoneInputProps>(
         setDisplayValue(formatted);
 
         const dialCode = findCountry(iso2)?.dialCode ?? '';
-        const e164 = `+${dialCode}${digits}`;
+        const e164 = digits ? `+${dialCode}${digits}` : '';
         lastEmittedRef.current = e164;
         onValueChange?.(e164);
       },
@@ -323,7 +327,7 @@ const PhoneInputRoot = React.forwardRef<HTMLInputElement, PhoneInputProps>(
               aria-labelledby={`${countryLabelId} ${countryValueId}`}
             >
               <span id={countryLabelId} className='sr-only'>
-                Country
+                {countryLabel}
               </span>
               {activeCountry && (
                 <div id={countryValueId} className='flex items-center gap-2'>

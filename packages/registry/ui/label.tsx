@@ -32,10 +32,17 @@ LabelRoot.displayName = 'LabelRoot';
 function LabelAsterisk({
   className,
   children,
+  requiredLabel = 'required',
   ...rest
-}: React.HTMLAttributes<HTMLSpanElement>) {
+}: React.HTMLAttributes<HTMLSpanElement> & {
+  /** Hidden text screen readers hear in place of the asterisk. */
+  requiredLabel?: string;
+}) {
   return (
     <>
+      {/* A word joiner, so a label that wraps never leaves the asterisk alone
+          on the next line, as it does after a question mark. */}
+      {'\u2060'}
       <span
         aria-hidden='true'
         className={cn('text-error-darker ml-px', className)}
@@ -43,7 +50,11 @@ function LabelAsterisk({
       >
         {children || '*'}
       </span>
-      <span className='sr-only'> (required)</span>
+      {/* `relative` keeps the hidden text here. Without it the text is placed
+          against the page and makes the frame around a long form scrollable. */}
+      <span className='relative'>
+        <span className='sr-only'> ({requiredLabel})</span>
+      </span>
     </>
   );
 }
@@ -128,6 +139,8 @@ type LabelComposedProps = React.ComponentPropsWithoutRef<
   typeof LabelPrimitives.Root
 > & {
   required?: boolean;
+  /** Hidden text screen readers hear for `required`. */
+  requiredLabel?: string;
   sub?: React.ReactNode;
   subParens?: boolean;
   info?: React.ReactNode;
@@ -141,13 +154,26 @@ const LabelComposed = React.forwardRef<
   LabelComposedProps
 >(
   (
-    { children, required, sub, subParens, info, infoLabel, disabled, ...rest },
+    {
+      children,
+      required,
+      requiredLabel,
+      sub,
+      subParens,
+      info,
+      infoLabel,
+      disabled,
+      ...rest
+    },
     forwardedRef
   ) => {
     return (
       <LabelRoot ref={forwardedRef} disabled={disabled} {...rest}>
-        {children}
-        {required && <LabelAsterisk />}
+        {/* A trailing space would let the asterisk wrap onto its own line. */}
+        {required && typeof children === 'string'
+          ? children.trimEnd()
+          : children}
+        {required && <LabelAsterisk requiredLabel={requiredLabel} />}
         {sub && <LabelSub parens={subParens}>{sub}</LabelSub>}
         {info && <LabelInfo label={infoLabel}>{info}</LabelInfo>}
       </LabelRoot>

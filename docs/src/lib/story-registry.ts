@@ -41,7 +41,7 @@ import { default as formFieldMeta, Playground as formField_Playground, Demo as f
 import { default as hBuddyMeta, Default as hBuddy_Default, States as hBuddy_States, Sizes as hBuddy_Sizes, Medallion as hBuddy_Medallion, Moments as hBuddy_Moments, LookAt as hBuddy_LookAt, WithoutReact as hBuddy_WithoutReact } from '@/components/ui/h-buddy.stories';
 import { default as hMarkMeta, Default as hMark_Default, Sizes as hMark_Sizes, OnButtons as hMark_OnButtons, OnBadges as hMark_OnBadges } from '@/components/ui/h-mark.stories';
 import { default as hintMeta, Playground as hint_Playground, Demo as hint_Demo, Disabled as hint_Disabled, HasError as hint_HasError, CustomIcon as hint_CustomIcon, Composed as hint_Composed } from '@/components/ui/hint.stories';
-import { default as infoCardMeta, Inline as infoCard_Inline, InlineWithFullWidthItem as infoCard_InlineWithFullWidthItem, Grid2Columns as infoCard_Grid2Columns, Stacked as infoCard_Stacked, WithAction as infoCard_WithAction, WithActionNotification as infoCard_WithActionNotification, WithCustomAction as infoCard_WithCustomAction, InlineManyItems as infoCard_InlineManyItems, Grid3Columns as infoCard_Grid3Columns } from '@/components/ui/info-card.stories';
+import { default as infoCardMeta, Inline as infoCard_Inline, InlineWithFullWidthItem as infoCard_InlineWithFullWidthItem, Grid2Columns as infoCard_Grid2Columns, Stacked as infoCard_Stacked, WithAction as infoCard_WithAction, StackedWithAction as infoCard_StackedWithAction, WithActionNotification as infoCard_WithActionNotification, WithCustomAction as infoCard_WithCustomAction, InlineManyItems as infoCard_InlineManyItems, Grid3Columns as infoCard_Grid3Columns } from '@/components/ui/info-card.stories';
 import { default as infoGridMeta, BusinessProfile as infoGrid_BusinessProfile, FinancialData as infoGrid_FinancialData, TwoColumns as infoGrid_TwoColumns, MobileResponsive as infoGrid_MobileResponsive, ComposedGroup as infoGrid_ComposedGroup, PairWhenNarrow as infoGrid_PairWhenNarrow } from '@/components/ui/info-grid.stories';
 import { default as inputMeta, Playground as input_Playground, WithIcon as input_WithIcon, Sizes as input_Sizes, WithAffix as input_WithAffix, WithInlineAffix as input_WithInlineAffix, LabelAndHint as input_LabelAndHint, WithKbd as input_WithKbd, Password as input_Password, PasswordWithLevel as input_PasswordWithLevel, Disabled as input_Disabled, ErrorState as input_ErrorState, WithButton as input_WithButton, WithTags as input_WithTags, DateFieldStory as input_DateFieldStory, PaymentInput as input_PaymentInput, WithSelect as input_WithSelect, WithInlineSelect as input_WithInlineSelect, CounterInput as input_CounterInput, Composition as input_Composition } from '@/components/ui/input.stories';
 import { default as kbdMeta, Playground as kbd_Playground, Demo as kbd_Demo } from '@/components/ui/kbd.stories';
@@ -582,6 +582,7 @@ export const storyRegistry: Record<string, {
     'Grid2Columns': infoCard_Grid2Columns,
     'Stacked': infoCard_Stacked,
     'WithAction': infoCard_WithAction,
+    'StackedWithAction': infoCard_StackedWithAction,
     'WithActionNotification': infoCard_WithActionNotification,
     'WithCustomAction': infoCard_WithCustomAction,
     'InlineManyItems': infoCard_InlineManyItems,

@@ -81,6 +81,8 @@ type CurrencyInputProps = Omit<
   hasError?: boolean;
   /** RHF field name for the currency code (enables auto-binding for currency) */
   currencyName?: string;
+  /** Name of the currency select for screen readers, announced before the code. */
+  currencyLabel?: string;
   /** When true (default), auto-binding stores numbers and displays strings */
   valueAsNumber?: boolean;
 };
@@ -103,6 +105,7 @@ const CurrencyInputRoot = React.forwardRef<
       placeholder = '0.00',
       disabled,
       currencyName,
+      currencyLabel = 'Currency',
       valueAsNumber = true,
       onBlur: onBlurProp,
       ...rest
@@ -250,7 +253,7 @@ const CurrencyInputRoot = React.forwardRef<
               aria-labelledby={`${currencyLabelId} ${currencyValueId}`}
             >
               <span id={currencyLabelId} className='sr-only'>
-                Currency
+                {currencyLabel}
               </span>
               <Select.Value id={currencyValueId} />
             </Select.Trigger>

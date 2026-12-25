@@ -337,7 +337,10 @@ function CharCounter({
   current?: number;
   max?: number;
 } & React.HTMLAttributes<HTMLSpanElement>) {
-  if (current === undefined || max === undefined) return null;
+  // `max` can arrive as null or 0 when the form sets no limit. Show no counter
+  // then, instead of `12/` in red. `current` is checked on its own so an empty
+  // field with a limit still shows `0/max`.
+  if (current === undefined || !max) return null;
 
   const isError = current > max;
 

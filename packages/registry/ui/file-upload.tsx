@@ -992,7 +992,7 @@ type FileUploadDropzoneProps = Omit<
 > & {
   type: FileUploadType;
   title?: string;
-  description?: string;
+  description?: React.ReactNode;
   buttonText?: string;
   disabled?: boolean;
   inputProps?: React.InputHTMLAttributes<HTMLInputElement>;

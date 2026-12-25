@@ -42,8 +42,15 @@
       },
       {
         "name": "Label.Asterisk",
-        "description": "Required-field asterisk. The glyph is aria-hidden and paired with visually hidden \"(required)\" text so assistive technology announces the state.",
-        "props": []
+        "description": "Required-field asterisk. The glyph is aria-hidden and paired with visually hidden text so assistive technology announces the state. It stays on the line of the last word when the label wraps.",
+        "props": [
+          {
+            "name": "requiredLabel",
+            "type": "string",
+            "default": "'required'",
+            "description": "Hidden text announced in place of the asterisk, for i18n"
+          }
+        ]
       },
       {
         "name": "Label.Sub",
@@ -86,6 +93,12 @@
             "type": "boolean",
             "default": "false",
             "description": "Show asterisk indicator"
+          },
+          {
+            "name": "requiredLabel",
+            "type": "string",
+            "default": "'required'",
+            "description": "Hidden text announced for required, for i18n"
           },
           {
             "name": "sub",
