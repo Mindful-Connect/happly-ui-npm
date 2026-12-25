@@ -857,13 +857,13 @@ const EmojiDialogBubble = React.forwardRef<
   // long line wraps. It grows upwards from its tail, clear of the face below.
   // Wider screens keep it on one line.
   const phoneClass =
-    'max-sm:top-auto max-sm:bottom-[141px] max-sm:left-[30%] max-sm:w-max max-sm:max-w-[calc(70%+4px)]';
+    'max-sm:top-auto max-sm:bottom-[141px] max-sm:left-[calc(50%-70px)] max-sm:w-max max-sm:max-w-[calc(50%+80px)]';
 
   const bubbleContent = (
     <>
       <div
         className={cn(
-          'text-label-xs flex items-center gap-2 rounded-[20px] py-1 pr-3 pl-1 text-balance sm:whitespace-nowrap',
+          'text-label-xs flex items-center gap-2 rounded-[20px] py-1 pr-3 pl-1 text-balance max-sm:gap-1.5 max-sm:pr-2.5 sm:whitespace-nowrap',
           'shadow-[0_4px_15px_var(--color-black-alpha-10)]',
           bubbleVariants({ variant })
         )}
