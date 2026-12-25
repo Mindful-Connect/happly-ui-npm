@@ -44,8 +44,8 @@ const EMPTY_STATE_ACTIONS_NAME = 'EmptyStateActions';
 export const emptyStateVariants = tv({
   slots: {
     root: 'relative flex flex-col items-center justify-center text-center',
-    title: 'text-text-sub-600 text-balance',
-    description: 'max-w-xs text-text-sub-600 text-pretty',
+    title: 'text-text-sub-600 max-w-full text-balance break-words',
+    description: 'w-full max-w-xs text-text-sub-600 text-pretty break-words',
     actions: 'flex items-center',
   },
   variants: {
@@ -207,7 +207,7 @@ function EmptyStateComposed({
     <EmptyStateRoot size={size} {...rest}>
       {icon && <EmptyStateIcon size={iconSizeMap[size ?? 'md']} icon={icon} />}
       {(title || description) && (
-        <div className='flex flex-col items-center gap-1'>
+        <div className='flex w-full flex-col items-center gap-1'>
           {title && <EmptyStateTitle size={size}>{title}</EmptyStateTitle>}
           {description && (
             <EmptyStateDescription size={size}>

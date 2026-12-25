@@ -126,6 +126,12 @@
             "type": "number",
             "default": "8",
             "description": "Distance in pixels from the trigger"
+          },
+          {
+            "name": "container",
+            "type": "HTMLElement | null",
+            "default": "document.body",
+            "description": "Where the menu is portalled. Pass an element that goes full screen, such as a video player, so the menu shows there"
           }
         ]
       },

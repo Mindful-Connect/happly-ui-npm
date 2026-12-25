@@ -186,11 +186,39 @@ function generateScale(hex: string): GeneratedScale {
   return { input: hex, raw, alpha, light, dark };
 }
 
+/** WCAG 2 relative luminance of an sRGB colour (channels 0–1). */
+function relativeLuminance(r: number, g: number, b: number): number {
+  return 0.2126 * linearize(r) + 0.7152 * linearize(g) + 0.0722 * linearize(b);
+}
+
+const CONTRAST_LIGHT = '#ffffff';
+const CONTRAST_DARK = '#0e121b'; // text-strong-950
+const CONTRAST_DARK_LUMINANCE = relativeLuminance(...hexToRgb(CONTRAST_DARK));
+
 function contrastColor(hex: string): string {
   const [r, g, b] = hexToRgb(hex);
   const [L] = rgbToOklch(r, g, b);
-  // OKLCH lightness > 0.7 means the color is perceptually light → use dark text
-  return L > 0.8 ? '#0e121b' : '#ffffff';
+  // OKLCH lightness > 0.8 means the color is perceptually light → use dark text
+  return L > 0.8 ? CONTRAST_DARK : CONTRAST_LIGHT;
+}
+
+/**
+ * Hover fill of primary surfaces that carry `--color-primary-contrast`.
+ * With white text it is `darker`, as before. With dark text (light brands
+ * such as yellow) `darker` would sink the dark text (2.6:1 on #F6C844's), so
+ * the fill shades 12% only while dark text keeps 4.5:1, and otherwise
+ * lightens 16%, which can only raise the contrast.
+ */
+function hoverColor(base: string, darker: string): string {
+  if (contrastColor(base) === CONTRAST_LIGHT) return darker;
+  const [r, g, b] = hexToRgb(base);
+  const mix = (t: number, to: number) =>
+    rgbToHex(r + (to - r) * t, g + (to - g) * t, b + (to - b) * t);
+  const shaded = mix(0.12, 0);
+  const L = relativeLuminance(...hexToRgb(shaded));
+  return (L + 0.05) / (CONTRAST_DARK_LUMINANCE + 0.05) >= 4.5
+    ? shaded
+    : mix(0.16, 1);
 }
 
 function buildCssVars(
@@ -214,6 +242,7 @@ function buildCssVars(
   vars['--color-primary-base'] = semantic.base;
   vars['--color-primary-dark'] = semantic.dark;
   vars['--color-primary-darker'] = semantic.darker;
+  vars['--color-primary-hover'] = hoverColor(semantic.base, semantic.darker);
   vars['--color-primary-light'] = semantic.light;
   vars['--color-primary-lighter'] = semantic.lighter;
 
@@ -370,6 +399,7 @@ export {
   generateScale,
   buildCssVars,
   contrastColor,
+  hoverColor,
   hexToRgb,
   rgbToOklch,
   oklchToRgb,

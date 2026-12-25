@@ -715,3 +715,29 @@ function CustomMaxHeightRender() {
 export const CustomMaxHeight = {
   render: () => <CustomMaxHeightRender />,
 };
+
+function CreatableWithoutOptionsRender() {
+  const [value, setValue] = React.useState<string[]>([]);
+
+  return (
+    <div className='w-[300px]'>
+      <FormField.Root label='Tags'>
+        <ComboBox.Root
+          options={[]}
+          creatable
+          openWhenEmpty
+          value={value}
+          onValueChange={setValue}
+        >
+          <ComboBox.SearchTrigger placeholder='Add a tag' />
+          <ComboBox.Content emptyMessage='No tags yet. Type to add one.' />
+          <ComboBox.Tags />
+        </ComboBox.Root>
+      </FormField.Root>
+    </div>
+  );
+}
+
+export const CreatableWithoutOptions = {
+  render: () => <CreatableWithoutOptionsRender />,
+};

@@ -222,6 +222,8 @@ export const HAPPLY_THEME_V4 = `/* HapplyUI Design Tokens — https://ui.happly.
   --color-primary-dark: var(--color-purple-800);
   --color-primary-darker: var(--color-purple-700);
   --color-primary-base: var(--color-purple-500);
+  /* Hover fill under primary-contrast text. ThemeProvider sets it per brand. */
+  --color-primary-hover: var(--color-primary-darker);
   --color-primary-light: var(--color-purple-100);
   --color-primary-lighter: var(--color-purple-50);
   --color-primary-alpha-24: var(--color-purple-alpha-24);
@@ -776,6 +778,7 @@ export const HAPPLY_THEME_V4 = `/* HapplyUI Design Tokens — https://ui.happly.
     --color-primary-dark: var(--color-purple-700);
     --color-primary-darker: var(--color-purple-600);
     --color-primary-base: var(--color-purple-500);
+    --color-primary-hover: var(--color-primary-darker);
     --color-primary-light: var(--color-purple-alpha-16);
     --color-primary-lighter: var(--color-purple-alpha-10);
     --color-primary-contrast: oklch(1 0 0);
@@ -962,6 +965,7 @@ export const HAPPLY_THEME_V4 = `/* HapplyUI Design Tokens — https://ui.happly.
   --color-primary-dark: var(--color-purple-700);
   --color-primary-darker: var(--color-purple-600);
   --color-primary-base: var(--color-purple-500);
+  --color-primary-hover: var(--color-primary-darker);
   --color-primary-light: var(--color-purple-alpha-16);
   --color-primary-lighter: var(--color-purple-alpha-10);
   --color-primary-contrast: oklch(1 0 0);
@@ -1486,6 +1490,8 @@ export const HAPPLY_THEME_V3 = `/* HapplyUI Design Tokens — https://ui.happly.
   --color-primary-dark: var(--color-purple-800);
   --color-primary-darker: var(--color-purple-700);
   --color-primary-base: var(--color-purple-500);
+  /* Hover fill under primary-contrast text. ThemeProvider sets it per brand. */
+  --color-primary-hover: var(--color-primary-darker);
   --color-primary-light: var(--color-purple-100);
   --color-primary-lighter: var(--color-purple-50);
   --color-primary-alpha-24: var(--color-purple-alpha-24);
@@ -1739,6 +1745,7 @@ export const HAPPLY_THEME_V3 = `/* HapplyUI Design Tokens — https://ui.happly.
   --color-primary-dark: var(--color-purple-700);
   --color-primary-darker: var(--color-purple-600);
   --color-primary-base: var(--color-purple-500);
+  --color-primary-hover: var(--color-primary-darker);
   --color-primary-light: var(--color-purple-alpha-16);
   --color-primary-lighter: var(--color-purple-alpha-10);
   --color-primary-contrast: oklch(1 0 0);

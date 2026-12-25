@@ -198,7 +198,7 @@ export const buttonVariants = tv({
           // base
           'bg-primary-base text-primary-contrast',
           // hover
-          'hover:bg-primary-darker',
+          'hover:bg-primary-hover',
           // focus
           'focus-visible:shadow-button-primary-focus',
         ],

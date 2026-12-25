@@ -114,6 +114,12 @@
         "description": "Override the dropdown height via the --combobox-content-max-height CSS variable on Content.",
         "code": "<ComboBox.Root options={options} value={value} onValueChange={setValue}>\n  <ComboBox.SearchTrigger />\n  <ComboBox.Content className=\"[--combobox-content-max-height:350px]\" />\n  <ComboBox.Tags />\n</ComboBox.Root>",
         "stories": ["CustomMaxHeight"]
+      },
+      {
+        "title": "Creatable without options",
+        "description": "With `openWhenEmpty` the dropdown stays when there is nothing to pick from yet, and offers what is typed.",
+        "code": "<ComboBox.Root options={[]} creatable openWhenEmpty value={value} onValueChange={setValue}>\n  <ComboBox.SearchTrigger placeholder=\"Add a tag\" />\n  <ComboBox.Content emptyMessage=\"No tags yet. Type to add one.\" />\n  <ComboBox.Tags />\n</ComboBox.Root>",
+        "stories": ["CreatableWithoutOptions"]
       }
     ],
     "api": [
@@ -124,7 +130,7 @@
           {
             "name": "options",
             "type": "ComboBoxOption[]",
-            "description": "Available options ({ value, label, icon? })."
+            "description": "Available options ({ value, label, icon?, trailing? }). `trailing` is an optional action at the end of the row, shown while the option is not selected."
           },
           {
             "name": "value",
@@ -198,6 +204,12 @@
             "name": "onOpenChange",
             "type": "(open: boolean) => void",
             "description": "Callback when dropdown open state changes."
+          },
+          {
+            "name": "openWhenEmpty",
+            "type": "boolean",
+            "default": "false",
+            "description": "With `creatable`, keeps the dropdown when `options` is empty: it shows `emptyMessage` and offers what is typed"
           }
         ]
       },

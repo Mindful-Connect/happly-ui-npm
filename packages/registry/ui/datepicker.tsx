@@ -82,7 +82,7 @@ function MonthGrid({
   intlLocale: string;
 }) {
   return (
-    <div className='flex min-h-[292px] w-[332px] grow flex-col gap-y-3 p-4'>
+    <div className='flex min-h-[292px] w-[332px] max-w-full grow flex-col gap-y-3 p-4'>
       <div className='bg-bg-weak-50 relative flex h-9 shrink-0 items-center justify-center rounded-lg'>
         <button
           type='button'
@@ -150,7 +150,7 @@ function YearGrid({
   const endYear = startYear + 11;
 
   return (
-    <div className='flex min-h-[292px] w-[332px] grow flex-col gap-y-3 p-4'>
+    <div className='flex min-h-[292px] w-[332px] max-w-full grow flex-col gap-y-3 p-4'>
       <div className='bg-bg-weak-50 relative flex h-9 shrink-0 items-center justify-center rounded-lg'>
         <button
           type='button'
@@ -344,8 +344,9 @@ function Calendar({
             onMonthChange={handleMonthChange}
             classNames={{
               multiple_months: 'grow',
-              caption_start: 'p-4',
-              caption_end: 'p-4',
+              // Seven 36px days need 276px, more than a 320px screen leaves at p-4.
+              caption_start: 'p-4 max-[343px]:px-2',
+              caption_end: 'p-4 max-[343px]:px-2',
               months: 'flex grow divide-x divide-stroke-soft-200',
               month: 'flex flex-col grow gap-y-3',
               caption:
@@ -360,7 +361,7 @@ function Calendar({
               nav_button_previous: 'top-1/2 -translate-y-1/2 left-1.5',
               nav_button_next: 'top-1/2 -translate-y-1/2 right-1.5',
               table: 'w-full border-collapse',
-              head_row: 'flex gap-2',
+              head_row: 'flex gap-2 max-[343px]:gap-1',
               head_cell:
                 'text-text-sub-600 text-label-sm uppercase w-9 h-8 flex items-center justify-center text-center',
               root: 'grow flex flex-col',

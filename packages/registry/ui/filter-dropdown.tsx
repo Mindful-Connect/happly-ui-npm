@@ -336,7 +336,8 @@ function FilterDropdownCategoryItem({
           )}
         />
       )}
-      <span className='flex-1 text-start'>{children}</span>
+      {/* `min-w-0` lets a long label truncate instead of widening the row. */}
+      <span className='min-w-0 flex-1 text-start'>{children}</span>
     </button>
   );
 }

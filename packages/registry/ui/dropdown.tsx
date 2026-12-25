@@ -14,14 +14,21 @@ const DropdownMenuSub = DropdownMenuPrimitive.Sub;
 const DropdownCheckboxItem = DropdownMenuPrimitive.CheckboxItem;
 const DropdownRadioGroup = DropdownMenuPrimitive.RadioGroup;
 const DropdownRadioItem = DropdownMenuPrimitive.RadioItem;
+const DropdownItemIndicator = DropdownMenuPrimitive.ItemIndicator;
 const DropdownSeparator = DropdownMenuPrimitive.Separator;
 const DropdownArrow = DropdownMenuPrimitive.Arrow;
 
 const DropdownContent = React.forwardRef<
   React.ComponentRef<typeof DropdownMenuPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Content>
->(({ className, sideOffset = 8, ...rest }, forwardedRef) => (
-  <DropdownMenuPrimitive.Portal>
+  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Content> & {
+    /**
+     * Where the menu is portalled (default: document.body). Pass an element
+     * that goes full screen, such as a video player, so the menu shows there.
+     */
+    container?: HTMLElement | null;
+  }
+>(({ className, sideOffset = 8, container, ...rest }, forwardedRef) => (
+  <DropdownMenuPrimitive.Portal container={container}>
     <DropdownMenuPrimitive.Content
       ref={forwardedRef}
       sideOffset={sideOffset}
@@ -302,6 +309,7 @@ export {
   DropdownCheckboxItem as CheckboxItem,
   DropdownRadioGroup as RadioGroup,
   DropdownRadioItem as RadioItem,
+  DropdownItemIndicator as ItemIndicator,
   DropdownSeparator as Separator,
   DropdownArrow as Arrow,
   DropdownComposed as Composed,

@@ -17,7 +17,7 @@ import { default as chartTooltipMeta, WithUnit as chartTooltip_WithUnit, Without
 import { default as chatMeta, Default as chat_Default, Bubbles as chat_Bubbles, PillsAndDividers as chat_PillsAndDividers, Input as chat_Input, Interactive as chat_Interactive, CustomInput as chat_CustomInput, Disabled as chat_Disabled } from '@/components/ui/chat.stories';
 import { default as checkboxMeta, Playground as checkbox_Playground, Demo as checkbox_Demo, Variants as checkbox_Variants, Disabled as checkbox_Disabled, WithLabel as checkbox_WithLabel, WithLabelExtended as checkbox_WithLabelExtended, WithFormField as checkbox_WithFormField } from '@/components/ui/checkbox.stories';
 import { default as colorPickerMeta, Playground as colorPicker_Playground, Demo as colorPicker_Demo, PopoverDemo as colorPicker_PopoverDemo, WithFormField as colorPicker_WithFormField } from '@/components/ui/color-picker.stories';
-import { default as comboBoxMeta, Playground as comboBox_Playground, Default as comboBox_Default, WithPreselectedValues as comboBox_WithPreselectedValues, Uncontrolled as comboBox_Uncontrolled, FormSubmission as comboBox_FormSubmission, Sizes as comboBox_Sizes, SelectionConstraints as comboBox_SelectionConstraints, TagVariants as comboBox_TagVariants, States as comboBox_States, Customization as comboBox_Customization, WithIcons as comboBox_WithIcons, CompoundCustomItems as comboBox_CompoundCustomItems, CompoundCustomTags as comboBox_CompoundCustomTags, Preview as comboBox_Preview, Creatable as comboBox_Creatable, CustomMaxHeight as comboBox_CustomMaxHeight } from '@/components/ui/combo-box.stories';
+import { default as comboBoxMeta, Playground as comboBox_Playground, Default as comboBox_Default, WithPreselectedValues as comboBox_WithPreselectedValues, Uncontrolled as comboBox_Uncontrolled, FormSubmission as comboBox_FormSubmission, Sizes as comboBox_Sizes, SelectionConstraints as comboBox_SelectionConstraints, TagVariants as comboBox_TagVariants, States as comboBox_States, Customization as comboBox_Customization, WithIcons as comboBox_WithIcons, CompoundCustomItems as comboBox_CompoundCustomItems, CompoundCustomTags as comboBox_CompoundCustomTags, Preview as comboBox_Preview, Creatable as comboBox_Creatable, CustomMaxHeight as comboBox_CustomMaxHeight, CreatableWithoutOptions as comboBox_CreatableWithoutOptions } from '@/components/ui/combo-box.stories';
 import { default as commandMenuMeta, Playground as commandMenu_Playground, Demo as commandMenu_Demo } from '@/components/ui/command-menu.stories';
 import { default as compactButtonMeta, Playground as compactButton_Playground, Variants as compactButton_Variants, Sizes as compactButton_Sizes, FullRadius as compactButton_FullRadius, Disabled as compactButton_Disabled, AsChild as compactButton_AsChild } from '@/components/ui/compact-button.stories';
 import { default as currencyInputMeta, Playground as currencyInput_Playground, Default as currencyInput_Default, Controlled as currencyInput_Controlled, Sizes as currencyInput_Sizes, ErrorState as currencyInput_ErrorState, Disabled as currencyInput_Disabled, WithFormField as currencyInput_WithFormField, WithForm as currencyInput_WithForm } from '@/components/ui/currency-input.stories';
@@ -42,7 +42,7 @@ import { default as hBuddyMeta, Default as hBuddy_Default, States as hBuddy_Stat
 import { default as hMarkMeta, Default as hMark_Default, Sizes as hMark_Sizes, OnButtons as hMark_OnButtons, OnBadges as hMark_OnBadges } from '@/components/ui/h-mark.stories';
 import { default as hintMeta, Playground as hint_Playground, Demo as hint_Demo, Disabled as hint_Disabled, HasError as hint_HasError, CustomIcon as hint_CustomIcon, Composed as hint_Composed } from '@/components/ui/hint.stories';
 import { default as infoCardMeta, Inline as infoCard_Inline, InlineWithFullWidthItem as infoCard_InlineWithFullWidthItem, Grid2Columns as infoCard_Grid2Columns, Stacked as infoCard_Stacked, WithAction as infoCard_WithAction, WithActionNotification as infoCard_WithActionNotification, WithCustomAction as infoCard_WithCustomAction, InlineManyItems as infoCard_InlineManyItems, Grid3Columns as infoCard_Grid3Columns } from '@/components/ui/info-card.stories';
-import { default as infoGridMeta, BusinessProfile as infoGrid_BusinessProfile, FinancialData as infoGrid_FinancialData, TwoColumns as infoGrid_TwoColumns, MobileResponsive as infoGrid_MobileResponsive, ComposedGroup as infoGrid_ComposedGroup } from '@/components/ui/info-grid.stories';
+import { default as infoGridMeta, BusinessProfile as infoGrid_BusinessProfile, FinancialData as infoGrid_FinancialData, TwoColumns as infoGrid_TwoColumns, MobileResponsive as infoGrid_MobileResponsive, ComposedGroup as infoGrid_ComposedGroup, PairWhenNarrow as infoGrid_PairWhenNarrow } from '@/components/ui/info-grid.stories';
 import { default as inputMeta, Playground as input_Playground, WithIcon as input_WithIcon, Sizes as input_Sizes, WithAffix as input_WithAffix, WithInlineAffix as input_WithInlineAffix, LabelAndHint as input_LabelAndHint, WithKbd as input_WithKbd, Password as input_Password, PasswordWithLevel as input_PasswordWithLevel, Disabled as input_Disabled, ErrorState as input_ErrorState, WithButton as input_WithButton, WithTags as input_WithTags, DateFieldStory as input_DateFieldStory, PaymentInput as input_PaymentInput, WithSelect as input_WithSelect, WithInlineSelect as input_WithInlineSelect, CounterInput as input_CounterInput, Composition as input_Composition } from '@/components/ui/input.stories';
 import { default as kbdMeta, Playground as kbd_Playground, Demo as kbd_Demo } from '@/components/ui/kbd.stories';
 import { default as keyIconMeta, Playground as keyIcon_Playground, Stroke as keyIcon_Stroke, Lighter as keyIcon_Lighter, Filled as keyIcon_Filled, Sizes as keyIcon_Sizes, Colors as keyIcon_Colors } from '@/components/ui/key-icon.stories';
@@ -84,7 +84,7 @@ import { default as statusIndicatorMeta, TopVariants as statusIndicator_TopVaria
 import { default as stepIndicatorMeta, FirstStepActive as stepIndicator_FirstStepActive, MidProgress as stepIndicator_MidProgress, LastStepActive as stepIndicator_LastStepActive, AllCompleted as stepIndicator_AllCompleted, Compound as stepIndicator_Compound, Clickable as stepIndicator_Clickable, CustomRailColors as stepIndicator_CustomRailColors } from '@/components/ui/step-indicator.stories';
 import { default as switchToggleMeta, Default as switchToggle_Default, Rounded as switchToggle_Rounded, GroupDefault as switchToggle_GroupDefault, GroupTextOnly as switchToggle_GroupTextOnly, Disabled as switchToggle_Disabled } from '@/components/ui/switch-toggle.stories';
 import { default as switchMeta, Playground as switch_Playground, Demo as switch_Demo, Variants as switch_Variants, Disabled as switch_Disabled, WithLabel as switch_WithLabel, WithLabelExtended as switch_WithLabelExtended, WithFormField as switch_WithFormField } from '@/components/ui/switch.stories';
-import { default as tabMenuHorizontalMeta, Default as tabMenuHorizontal_Default, Primary as tabMenuHorizontal_Primary, WithIcons as tabMenuHorizontal_WithIcons, WithCounter as tabMenuHorizontal_WithCounter, Composed as tabMenuHorizontal_Composed, Overflow as tabMenuHorizontal_Overflow, Disabled as tabMenuHorizontal_Disabled } from '@/components/ui/tab-menu-horizontal.stories';
+import { default as tabMenuHorizontalMeta, Default as tabMenuHorizontal_Default, Primary as tabMenuHorizontal_Primary, WithIcons as tabMenuHorizontal_WithIcons, WithCounter as tabMenuHorizontal_WithCounter, Composed as tabMenuHorizontal_Composed, Overflow as tabMenuHorizontal_Overflow, Disabled as tabMenuHorizontal_Disabled, Small as tabMenuHorizontal_Small } from '@/components/ui/tab-menu-horizontal.stories';
 import { default as tableMeta, Default as table_Default, NumericColumns as table_NumericColumns, EmptyState as table_EmptyState } from '@/components/ui/table.stories';
 import { default as tagInputMeta, Playground as tagInput_Playground, Default as tagInput_Default, Controlled as tagInput_Controlled, MaxTags as tagInput_MaxTags, GrayVariant as tagInput_GrayVariant, Sizes as tagInput_Sizes, WithFormField as tagInput_WithFormField } from '@/components/ui/tag-input.stories';
 import { default as tagMeta, Playground as tag_Playground, Stroke as tag_Stroke, Gray as tag_Gray, Rounded as tag_Rounded, Disabled as tag_Disabled, WithImage as tag_WithImage, WithAvatar as tag_WithAvatar, Dismissable as tag_Dismissable } from '@/components/ui/tag.stories';
@@ -307,7 +307,8 @@ export const storyRegistry: Record<string, {
     'CompoundCustomTags': comboBox_CompoundCustomTags,
     'Preview': comboBox_Preview,
     'Creatable': comboBox_Creatable,
-    'CustomMaxHeight': comboBox_CustomMaxHeight
+    'CustomMaxHeight': comboBox_CustomMaxHeight,
+    'CreatableWithoutOptions': comboBox_CreatableWithoutOptions
     }
   },
   'command-menu': {
@@ -594,7 +595,8 @@ export const storyRegistry: Record<string, {
     'FinancialData': infoGrid_FinancialData,
     'TwoColumns': infoGrid_TwoColumns,
     'MobileResponsive': infoGrid_MobileResponsive,
-    'ComposedGroup': infoGrid_ComposedGroup
+    'ComposedGroup': infoGrid_ComposedGroup,
+    'PairWhenNarrow': infoGrid_PairWhenNarrow
     }
   },
   'input': {
@@ -1048,7 +1050,8 @@ export const storyRegistry: Record<string, {
     'WithCounter': tabMenuHorizontal_WithCounter,
     'Composed': tabMenuHorizontal_Composed,
     'Overflow': tabMenuHorizontal_Overflow,
-    'Disabled': tabMenuHorizontal_Disabled
+    'Disabled': tabMenuHorizontal_Disabled,
+    'Small': tabMenuHorizontal_Small
     }
   },
   'table': {

@@ -216,3 +216,21 @@ export const Disabled = {
     );
   },
 };
+
+export const Small = {
+  render: () => {
+    const [value, setValue] = useState('overview');
+    return (
+      <TabMenuHorizontal.Composed
+        size='small'
+        value={value}
+        onValueChange={setValue}
+        items={[
+          { label: 'Overview', value: 'overview' },
+          { label: 'Comments', value: 'comments', count: 5 },
+          { label: 'Files', value: 'files' },
+        ]}
+      />
+    );
+  },
+};

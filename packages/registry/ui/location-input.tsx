@@ -53,6 +53,12 @@ export type LocationRequest = {
   longitude: number;
 } | null;
 
+/** What Google returned for a picked suggestion, before it is shortened. */
+export type LocationPick = {
+  description: string;
+  addressComponents: AddressComponent[];
+};
+
 // ─── Helpers ───────────────────────────────────────────────
 
 function normalizeAddress(address: string): string {
@@ -61,7 +67,10 @@ function normalizeAddress(address: string): string {
 
 function resolvePlace(
   placeId: string,
-  callback: (location: NonNullable<LocationRequest>) => void
+  callback: (
+    location: NonNullable<LocationRequest>,
+    addressComponents: AddressComponent[]
+  ) => void
 ) {
   const placesService = new window.google.maps.places.PlacesService(
     document.createElement('div')
@@ -97,17 +106,20 @@ function resolvePlace(
       const parts = [address, city, region, country].filter(Boolean);
       const formatted_address = normalizeAddress(parts.join(', '));
 
-      callback({
-        place_id: placeId,
-        address,
-        city: city || null,
-        region: region || null,
-        country,
-        country_code: countryCode,
-        formatted_address,
-        latitude: place.geometry?.location?.lat() ?? 0,
-        longitude: place.geometry?.location?.lng() ?? 0,
-      });
+      callback(
+        {
+          place_id: placeId,
+          address,
+          city: city || null,
+          region: region || null,
+          country,
+          country_code: countryCode,
+          formatted_address,
+          latitude: place.geometry?.location?.lat() ?? 0,
+          longitude: place.geometry?.location?.lng() ?? 0,
+        },
+        place.address_components ?? []
+      );
     }
   );
 }
@@ -179,8 +191,9 @@ type LocationInputProps = Omit<
 > & {
   /** Current location value (optional — auto-binds to RHF when inside FormField.Root) */
   location?: LocationRequest;
-  /** Callback when a location is selected or cleared */
-  onLocationChange?: (location: LocationRequest) => void;
+  /** Callback when a location is selected or cleared. `pick` is only there on a
+   * selection; it carries the parts `location` drops, such as the postal code. */
+  onLocationChange?: (location: LocationRequest, pick?: LocationPick) => void;
   /** Leading icon component. Pass `null` to omit the leading icon. */
   icon?: React.ElementType | null;
   /** Input size */
@@ -197,10 +210,17 @@ type LocationInputProps = Omit<
   /** Place IDs to exclude from suggestions — used by `Multi` to prevent
    * the same address from being picked across multiple rows. */
   excludePlaceIds?: string[];
+  /** Shown when a search finds nothing. Pass a function to use the search. */
+  emptyMessage?: string | ((search: string) => string);
+  /** Accessible name of the list of suggestions. */
+  suggestionsLabel?: string;
   /** Optional slot rendered inside the input wrapper after the input.
    * Used by `Multi` to inline a per-row remove button. */
   trailing?: React.ReactNode;
 };
+
+const defaultEmptyMessage = (search: string) =>
+  `No matches for “${search}”. Try a shorter address or a nearby street.`;
 
 const LocationInputRoot = React.forwardRef<
   HTMLInputElement,
@@ -218,6 +238,8 @@ const LocationInputRoot = React.forwardRef<
       countryRestrictions,
       types = ['address'],
       excludePlaceIds,
+      emptyMessage = defaultEmptyMessage,
+      suggestionsLabel = 'Address suggestions',
       className,
       trailing,
       ...rest
@@ -289,9 +311,6 @@ const LocationInputRoot = React.forwardRef<
       selectingRef.current = false;
     }
 
-    const onLocationChangeRef = React.useRef(onLocationChange);
-    onLocationChangeRef.current = onLocationChange;
-
     // Fetch suggestions on debounced search change
     React.useEffect(() => {
       if (!searchActiveRef.current) return;
@@ -300,7 +319,6 @@ const LocationInputRoot = React.forwardRef<
       if (debouncedSearch.length < 3) {
         setSuggestions([]);
         setNoResults(false);
-        if (debouncedSearch.length === 0) onLocationChangeRef.current?.(null);
         return;
       }
 
@@ -312,7 +330,8 @@ const LocationInputRoot = React.forwardRef<
         .getPlacePredictions({
           input: debouncedSearch,
           componentRestrictions: { country: countries },
-          types: typesKey.split(','),
+          // No types means every kind of place.
+          ...(typesKey ? { types: typesKey.split(',') } : {}),
         })
         .then(({ predictions }) => {
           const filtered = excluded.length
@@ -329,9 +348,12 @@ const LocationInputRoot = React.forwardRef<
     }, [debouncedSearch, countryRestrictionsKey, excludePlaceIdsKey, typesKey]);
 
     function handleSelect(suggestion: Suggestion) {
-      resolvePlace(suggestion.place_id, (resolved) => {
+      resolvePlace(suggestion.place_id, (resolved, addressComponents) => {
         setSearch(suggestion.description);
-        onLocationChange?.(resolved);
+        onLocationChange?.(resolved, {
+          description: suggestion.description,
+          addressComponents,
+        });
         selectingRef.current = true;
         setOpen(false);
         setHighlightedIndex(-1);
@@ -415,6 +437,9 @@ const LocationInputRoot = React.forwardRef<
                   onChange={(e) => {
                     searchActiveRef.current = true;
                     setSearch(e.target.value);
+                    // Not after the debounce: a save right after emptying the
+                    // field would still send the old address.
+                    if (e.target.value === '') onLocationChange?.(null);
                     // The list still answers the previous query until the
                     // debounced fetch returns 500ms later. Drop the active
                     // option so Enter cannot commit a stale address over
@@ -462,12 +487,13 @@ const LocationInputRoot = React.forwardRef<
                   className='max-h-[196px] w-full scroll-py-2 overflow-auto p-2'
                   role='listbox'
                   id={listboxId}
-                  aria-label='Address suggestions'
+                  aria-label={suggestionsLabel}
                 >
                   {noResults ? (
                     <div className='text-paragraph-sm text-text-sub-600 py-6 text-center text-pretty'>
-                      No matches for “{search.trim()}”. Try a shorter address or
-                      a nearby street.
+                      {typeof emptyMessage === 'function'
+                        ? emptyMessage(search.trim())
+                        : emptyMessage}
                     </div>
                   ) : (
                     <div className='flex flex-col gap-1'>

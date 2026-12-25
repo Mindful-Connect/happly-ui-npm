@@ -202,11 +202,13 @@ function DonutChart({
     cursor -= shares[i] * span;
     return [{ item, i, startAngle, endAngle: cursor }];
   });
-  // Single-category mode removes hover handlers, so clear any earlier hover
-  // before multiple categories return without a mouse-leave to reset it.
+  // New data can remove the hovered or tapped segment, or leave one category
+  // without hover handlers. No mouse-leave follows, so clear it here.
+  const hoverIsDrawn =
+    !singleCategory && positiveItems.some((item) => item.label === hovered);
   React.useEffect(() => {
-    if (singleCategory) setHovered(null);
-  }, [singleCategory]);
+    if (!hoverIsDrawn) setHovered(null);
+  }, [hoverIsDrawn]);
   const isFeatured = (label: string) =>
     label === highlighted || label === hovered;
   // The centre holds one segment, so the hovered one takes it over.
@@ -225,7 +227,9 @@ function DonutChart({
         </div>
       ) : null}
       {/* The legend carries every label and value for a screen reader. */}
-      <div aria-hidden className='relative h-[152px] w-full shrink-0'>
+      {/* The arc gives way when the card is short of room (a title on two
+          lines), so the legend stays inside. */}
+      <div aria-hidden className='relative h-[152px] min-h-0 w-full'>
         {/* Centred on the arc's midpoint, with its baseline on the box's
             bottom edge. */}
         <svg
@@ -249,7 +253,13 @@ function DonutChart({
                   ? undefined
                   : () => canHover() && setHovered(item.label)
               }
-              onMouseLeave={singleCategory ? undefined : () => setHovered(null)}
+              // Touch screens send mouseleave right after a tap, which would
+              // clear the segment the tap just featured.
+              onMouseLeave={
+                singleCategory
+                  ? undefined
+                  : () => canHover() && setHovered(null)
+              }
               // No hover on a touch screen: a tap features the segment in the
               // centre instead, and a second tap lets it go.
               onClick={

@@ -216,6 +216,8 @@ const EmojiDialogContent = React.forwardRef<
         <EmojiDialogOverlay>
           <DialogPrimitive.Content
             ref={forwardedRef}
+            // Radix hides the page behind but leaves aria-modal unset.
+            aria-modal='true'
             className={cn(
               // base — never shrinks: on a short screen the overlay scrolls, and
               // a shrunk window would cut its own buttons off. Auto margins

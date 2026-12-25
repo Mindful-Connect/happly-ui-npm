@@ -27,7 +27,7 @@ export const badgeVariants = tv({
   variants: {
     size: {
       small: {
-        root: 'h-5 gap-0.5 px-2 text-subheading-2xs',
+        root: 'h-5 gap-0.5 px-2 text-subheading-2xs tracking-normal',
         icon: 'w-3 h-3',
         dot: 'w-4 h-4',
       },

@@ -40,6 +40,12 @@
         "description": "A composed version that renders the grid from a rows array with KeyIcon, label, and children per cell. Supports `columns` per row for CSS grid layout and `span` per item.",
         "code": "<InfoGrid.Group rows={[\n  {\n    items: [\n      { icon: <RiHeartLine />, label: 'Category', children: <p>SaaS</p> },\n    ],\n  },\n  {\n    columns: 3,\n    items: [\n      { icon: <RiSuitcaseLine />, label: 'Business name', children: <p>Happly</p> },\n      { icon: <RiMapPinLine />, label: 'Location', children: <p>Vancouver, BC</p>, span: 2 },\n    ],\n  },\n]} />",
         "stories": ["ComposedGroup"]
+      },
+      {
+        "title": "Pairs on narrow screens",
+        "description": "`pairWhenNarrow` puts two items on a line while the grid is narrow. An odd last one takes the full width.",
+        "code": "<InfoGrid.Group rows={[\n  {\n    pairWhenNarrow: true,\n    items: [\n      { icon: <RiHeartLine />, label: 'Category', children: <p>SaaS</p> },\n      { icon: <RiMapPinLine />, label: 'Location', children: <p>Vancouver, BC</p> },\n      { icon: <RiGlobalLine />, label: 'Website', children: <p>www.happly.ai</p> },\n    ],\n  },\n]} />",
+        "stories": ["PairWhenNarrow"]
       }
     ],
     "api": [
@@ -71,7 +77,7 @@
           {
             "name": "rows",
             "type": "InfoGridGroupRow[]",
-            "description": "Array of row definitions. Each row has `items` (with `icon`, `label`, `children`, and optional `span`) and an optional `columns` number to enable CSS grid layout."
+            "description": "Array of row definitions. Each row has `items` (with `icon`, `label`, `children`, and optional `span`), an optional `columns` number to enable CSS grid layout, and an optional `pairWhenNarrow` that puts two items on a line on phones instead of stacking them."
           }
         ]
       }
