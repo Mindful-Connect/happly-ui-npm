@@ -17,9 +17,11 @@ export const badgeVariants = tv({
     // As wide as its text, up to the row it sits in. A longer name wraps and the
     // badge grows, rather than running off a phone screen. `w-max shrink-0` keeps
     // a short one on one line beside a long title or in a narrow table column.
+    // The corners are half the height of one line (see `size`), so one line is a
+    // pill and a wrapped name gets tighter corners, with its text at the start.
     // No tabular figures: they turn a round “1” oval and widen the hyphen in
     // “Wi-Fi”.
-    root: 'inline-flex w-max max-w-full shrink-0 items-center justify-center rounded-full text-center transition-[background-color,color,box-shadow] duration-150 ease-out',
+    root: 'inline-flex w-max max-w-full shrink-0 items-center justify-center text-start transition-[background-color,color,box-shadow] duration-150 ease-out',
     icon: 'shrink-0',
     dot: [
       // base
@@ -32,12 +34,12 @@ export const badgeVariants = tv({
   variants: {
     size: {
       small: {
-        root: 'h-fit min-h-5 gap-0.5 px-2 py-0.5 text-subheading-2xs tracking-normal',
+        root: 'h-fit min-h-5 gap-0.5 rounded-10 px-2 py-0.5 text-subheading-2xs tracking-normal',
         icon: 'w-3 h-3',
         dot: 'w-4 h-4',
       },
       medium: {
-        root: 'h-fit min-h-6 gap-0.5 px-2 py-0.5 text-label-xs',
+        root: 'h-fit min-h-6 gap-0.5 rounded-xl px-2 py-0.5 text-label-xs',
         icon: 'w-4 h-4',
         dot: 'w-4 h-4',
       },
