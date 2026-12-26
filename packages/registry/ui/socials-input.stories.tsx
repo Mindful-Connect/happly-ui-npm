@@ -180,6 +180,13 @@ export const CustomLabels = {
             labels={{
               placeholder: 'Ajouter un réseau social…',
               errorUrl: 'Veuillez saisir une URL valide',
+              noMatch: (query) =>
+                `Aucune plateforme ne correspond à « ${query} ».`,
+              allAdded: 'Toutes les plateformes sont ajoutées.',
+              removeLink: (platform) => `Retirer ${platform}`,
+              linkField: (platform) => `Lien ${platform}`,
+              saveLink: (platform) => `Enregistrer le lien ${platform}`,
+              cancelLink: (platform) => `Annuler le lien ${platform}`,
             }}
           />
         </div>

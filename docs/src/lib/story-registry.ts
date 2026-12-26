@@ -8,7 +8,7 @@ import { default as appliedFiltersMeta, Default as appliedFilters_Default, Singl
 import { default as avatarGroupCompactMeta, Playground as avatarGroupCompact_Playground, Variants as avatarGroupCompact_Variants, Size as avatarGroupCompact_Size } from '@/components/ui/avatar-group-compact.stories';
 import { default as avatarGroupMeta, Playground as avatarGroup_Playground, Size as avatarGroup_Size } from '@/components/ui/avatar-group.stories';
 import { default as avatarMeta, Playground as avatar_Playground, Color as avatar_Color, Size as avatar_Size, Text as avatar_Text, Placeholder as avatar_Placeholder, Status as avatar_Status, Notification as avatar_Notification, BrandLogo as avatar_BrandLogo, Verified as avatar_Verified, TopIndicators as avatar_TopIndicators, SquareRounded as avatar_SquareRounded, CustomPlaceholder as avatar_CustomPlaceholder, AsLink as avatar_AsLink } from '@/components/ui/avatar.stories';
-import { default as badgeMeta, Playground as badge_Playground, BadgeFilled as badge_BadgeFilled, BadgeLight as badge_BadgeLight, BadgeLighter as badge_BadgeLighter, BadgeStroke as badge_BadgeStroke, BadgeColors as badge_BadgeColors, Size as badge_Size, Square as badge_Square, WithIcon as badge_WithIcon, WithDot as badge_WithDot, Disabled as badge_Disabled, AsChild as badge_AsChild, GroupDefault as badge_GroupDefault, Group as badge_Group, GroupExpanded as badge_GroupExpanded } from '@/components/ui/badge.stories';
+import { default as badgeMeta, Playground as badge_Playground, BadgeFilled as badge_BadgeFilled, BadgeLight as badge_BadgeLight, BadgeLighter as badge_BadgeLighter, BadgeStroke as badge_BadgeStroke, BadgeColors as badge_BadgeColors, Size as badge_Size, LongName as badge_LongName, Square as badge_Square, WithIcon as badge_WithIcon, WithDot as badge_WithDot, Disabled as badge_Disabled, AsChild as badge_AsChild, GroupDefault as badge_GroupDefault, Group as badge_Group, GroupExpanded as badge_GroupExpanded } from '@/components/ui/badge.stories';
 import { default as bannerMeta, Playground as banner_Playground, Error as banner_Error, Warning as banner_Warning, Success as banner_Success, Information as banner_Information, Feature as banner_Feature, Primary as banner_Primary } from '@/components/ui/banner.stories';
 import { default as barChartMeta, Default as barChart_Default, WithoutHighlight as barChart_WithoutHighlight } from '@/components/ui/bar-chart.stories';
 import { default as buttonGroupMeta, Playground as buttonGroup_Playground, Default as buttonGroup_Default, IconsOnly as buttonGroup_IconsOnly, TextOnly as buttonGroup_TextOnly, Sizes as buttonGroup_Sizes } from '@/components/ui/button-group.stories';
@@ -36,12 +36,12 @@ import { default as fancyButtonMeta, Playground as fancyButton_Playground, Varia
 import { default as fileCardMeta, UploadStates as fileCard_UploadStates, CompletedMediaTypes as fileCard_CompletedMediaTypes, Download as fileCard_Download, Compact as fileCard_Compact, Item as fileCard_Item, ItemDownload as fileCard_ItemDownload, ItemCompact as fileCard_ItemCompact } from '@/components/ui/file-card.stories';
 import { default as fileFormatIconMeta, Default as fileFormatIcon_Default, Colors as fileFormatIcon_Colors, Sizes as fileFormatIcon_Sizes } from '@/components/ui/file-format-icon.stories';
 import { default as fileUploadMeta, Document as fileUpload_Document, Image as fileUpload_Image, Video as fileUpload_Video, Audio as fileUpload_Audio, Archive as fileUpload_Archive, Attachment as fileUpload_Attachment, CustomOverrides as fileUpload_CustomOverrides, Dragging as fileUpload_Dragging, Disabled as fileUpload_Disabled } from '@/components/ui/file-upload.stories';
-import { default as filterDropdownMeta, CategoryMenu as filterDropdown_CategoryMenu, TextOptions as filterDropdown_TextOptions, BadgeOptions as filterDropdown_BadgeOptions, StatusBadgeOptions as filterDropdown_StatusBadgeOptions, WithSearch as filterDropdown_WithSearch, TwoLevelNavigation as filterDropdown_TwoLevelNavigation, FlatFilter as filterDropdown_FlatFilter, ComposedTwoLevel as filterDropdown_ComposedTwoLevel, ComposedFlat as filterDropdown_ComposedFlat, ComposedWithSearch as filterDropdown_ComposedWithSearch, ComposedWithBadges as filterDropdown_ComposedWithBadges, ComposedWithRemoteSearch as filterDropdown_ComposedWithRemoteSearch, ComposedTwoLevelWithRemote as filterDropdown_ComposedTwoLevelWithRemote } from '@/components/ui/filter-dropdown.stories';
+import { default as filterDropdownMeta, CategoryMenu as filterDropdown_CategoryMenu, TextOptions as filterDropdown_TextOptions, BadgeOptions as filterDropdown_BadgeOptions, StatusBadgeOptions as filterDropdown_StatusBadgeOptions, WithSearch as filterDropdown_WithSearch, TwoLevelNavigation as filterDropdown_TwoLevelNavigation, FlatFilter as filterDropdown_FlatFilter, ComposedTwoLevel as filterDropdown_ComposedTwoLevel, ComposedFlat as filterDropdown_ComposedFlat, ComposedSingle as filterDropdown_ComposedSingle, ComposedWithSearch as filterDropdown_ComposedWithSearch, ComposedWithBadges as filterDropdown_ComposedWithBadges, ComposedWithRemoteSearch as filterDropdown_ComposedWithRemoteSearch, ComposedTwoLevelWithRemote as filterDropdown_ComposedTwoLevelWithRemote } from '@/components/ui/filter-dropdown.stories';
 import { default as formFieldMeta, Playground as formField_Playground, Demo as formField_Demo, WithError as formField_WithError, Disabled as formField_Disabled, CompoundMode as formField_CompoundMode, FormValidation as formField_FormValidation, AutoBindingShowcase as formField_AutoBindingShowcase } from '@/components/ui/form-field.stories';
 import { default as hBuddyMeta, Default as hBuddy_Default, States as hBuddy_States, Sizes as hBuddy_Sizes, Medallion as hBuddy_Medallion, Moments as hBuddy_Moments, LookAt as hBuddy_LookAt, WithoutReact as hBuddy_WithoutReact } from '@/components/ui/h-buddy.stories';
 import { default as hMarkMeta, Default as hMark_Default, Sizes as hMark_Sizes, OnButtons as hMark_OnButtons, OnBadges as hMark_OnBadges } from '@/components/ui/h-mark.stories';
 import { default as hintMeta, Playground as hint_Playground, Demo as hint_Demo, Disabled as hint_Disabled, HasError as hint_HasError, CustomIcon as hint_CustomIcon, Composed as hint_Composed } from '@/components/ui/hint.stories';
-import { default as infoCardMeta, Inline as infoCard_Inline, InlineWithFullWidthItem as infoCard_InlineWithFullWidthItem, Grid2Columns as infoCard_Grid2Columns, Stacked as infoCard_Stacked, WithAction as infoCard_WithAction, WithActionNotification as infoCard_WithActionNotification, WithCustomAction as infoCard_WithCustomAction, InlineManyItems as infoCard_InlineManyItems, Grid3Columns as infoCard_Grid3Columns } from '@/components/ui/info-card.stories';
+import { default as infoCardMeta, Inline as infoCard_Inline, InlineWithFullWidthItem as infoCard_InlineWithFullWidthItem, Grid2Columns as infoCard_Grid2Columns, Stacked as infoCard_Stacked, WithAction as infoCard_WithAction, StackedWithAction as infoCard_StackedWithAction, WithActionNotification as infoCard_WithActionNotification, WithCustomAction as infoCard_WithCustomAction, InlineManyItems as infoCard_InlineManyItems, Grid3Columns as infoCard_Grid3Columns } from '@/components/ui/info-card.stories';
 import { default as infoGridMeta, BusinessProfile as infoGrid_BusinessProfile, FinancialData as infoGrid_FinancialData, TwoColumns as infoGrid_TwoColumns, MobileResponsive as infoGrid_MobileResponsive, ComposedGroup as infoGrid_ComposedGroup, PairWhenNarrow as infoGrid_PairWhenNarrow } from '@/components/ui/info-grid.stories';
 import { default as inputMeta, Playground as input_Playground, WithIcon as input_WithIcon, Sizes as input_Sizes, WithAffix as input_WithAffix, WithInlineAffix as input_WithInlineAffix, LabelAndHint as input_LabelAndHint, WithKbd as input_WithKbd, Password as input_Password, PasswordWithLevel as input_PasswordWithLevel, Disabled as input_Disabled, ErrorState as input_ErrorState, WithButton as input_WithButton, WithTags as input_WithTags, DateFieldStory as input_DateFieldStory, PaymentInput as input_PaymentInput, WithSelect as input_WithSelect, WithInlineSelect as input_WithInlineSelect, CounterInput as input_CounterInput, Composition as input_Composition } from '@/components/ui/input.stories';
 import { default as kbdMeta, Playground as kbd_Playground, Demo as kbd_Demo } from '@/components/ui/kbd.stories';
@@ -71,7 +71,7 @@ import { default as radioMeta, Playground as radio_Playground, Demo as radio_Dem
 import { default as rankedListMeta, Default as rankedList_Default, ManyRows as rankedList_ManyRows } from '@/components/ui/ranked-list.stories';
 import { default as regionMapMeta, Default as regionMap_Default, WithTopRegion as regionMap_WithTopRegion, Updates as regionMap_Updates } from '@/components/ui/region-map.stories';
 import { default as sectionToggleMeta, Playground as sectionToggle_Playground, Default as sectionToggle_Default, Collapsed as sectionToggle_Collapsed, Composed as sectionToggle_Composed } from '@/components/ui/section-toggle.stories';
-import { default as sectionMeta, Playground as section_Playground, Default as section_Default, WithCustomHeaderWidth as section_WithCustomHeaderWidth, Composed as section_Composed } from '@/components/ui/section.stories';
+import { default as sectionMeta, Playground as section_Playground, Default as section_Default, WithCustomHeaderWidth as section_WithCustomHeaderWidth, Composed as section_Composed, Stacked as section_Stacked } from '@/components/ui/section.stories';
 import { default as segmentBarMeta, Default as segmentBar_Default, RowsLegend as segmentBar_RowsLegend } from '@/components/ui/segment-bar.stories';
 import { default as selectMeta, Playground as select_Playground, Demo as select_Demo, WithLabelHint as select_WithLabelHint, WithIcons as select_WithIcons, Sizes as select_Sizes, WithCountryFlags as select_WithCountryFlags, WithUsers as select_WithUsers, Disabled as select_Disabled, Readonly as select_Readonly, Compact as select_Compact, CompactCountry as select_CompactCountry, CompactSizes as select_CompactSizes, InlineCountry as select_InlineCountry, InputWithInlineSelect as select_InputWithInlineSelect, WithInput as select_WithInput, WithInputSizes as select_WithInputSizes } from '@/components/ui/select.stories';
 import { default as skeletonMeta, Default as skeleton_Default, Card as skeleton_Card, Circular as skeleton_Circular } from '@/components/ui/skeleton.stories';
@@ -190,6 +190,7 @@ export const storyRegistry: Record<string, {
     'BadgeStroke': badge_BadgeStroke,
     'BadgeColors': badge_BadgeColors,
     'Size': badge_Size,
+    'LongName': badge_LongName,
     'Square': badge_Square,
     'WithIcon': badge_WithIcon,
     'WithDot': badge_WithDot,
@@ -524,6 +525,7 @@ export const storyRegistry: Record<string, {
     'FlatFilter': filterDropdown_FlatFilter,
     'ComposedTwoLevel': filterDropdown_ComposedTwoLevel,
     'ComposedFlat': filterDropdown_ComposedFlat,
+    'ComposedSingle': filterDropdown_ComposedSingle,
     'ComposedWithSearch': filterDropdown_ComposedWithSearch,
     'ComposedWithBadges': filterDropdown_ComposedWithBadges,
     'ComposedWithRemoteSearch': filterDropdown_ComposedWithRemoteSearch,
@@ -582,6 +584,7 @@ export const storyRegistry: Record<string, {
     'Grid2Columns': infoCard_Grid2Columns,
     'Stacked': infoCard_Stacked,
     'WithAction': infoCard_WithAction,
+    'StackedWithAction': infoCard_StackedWithAction,
     'WithActionNotification': infoCard_WithActionNotification,
     'WithCustomAction': infoCard_WithCustomAction,
     'InlineManyItems': infoCard_InlineManyItems,
@@ -907,7 +910,8 @@ export const storyRegistry: Record<string, {
     'Playground': section_Playground,
     'Default': section_Default,
     'WithCustomHeaderWidth': section_WithCustomHeaderWidth,
-    'Composed': section_Composed
+    'Composed': section_Composed,
+    'Stacked': section_Stacked
     }
   },
   'segment-bar': {

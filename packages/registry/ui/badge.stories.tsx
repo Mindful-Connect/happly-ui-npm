@@ -234,6 +234,18 @@ export const Size = {
   ),
 };
 
+export const LongName = {
+  render: () => (
+    <div className='flex w-48 flex-wrap gap-2'>
+      <Badge.Root>Agriculture, agri-food and seafood processing</Badge.Root>
+      <Badge.Root size='medium' color='green' variant='light'>
+        Clean technology and renewable energy
+      </Badge.Root>
+      <Badge.Root>Wi-Fi</Badge.Root>
+    </div>
+  ),
+};
+
 export const Square = {
   render: () => (
     <div className='flex flex-col items-center gap-6'>

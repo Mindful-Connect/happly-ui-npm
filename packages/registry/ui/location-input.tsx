@@ -437,6 +437,12 @@ const LocationInputRoot = React.forwardRef<
                   onChange={(e) => {
                     searchActiveRef.current = true;
                     setSearch(e.target.value);
+                    // "No matches" was about the previous query, so it leaves
+                    // until the new one has an answer.
+                    if (noResults) {
+                      setNoResults(false);
+                      setOpen(false);
+                    }
                     // Not after the debounce: a save right after emptying the
                     // field would still send the old address.
                     if (e.target.value === '') onLocationChange?.(null);

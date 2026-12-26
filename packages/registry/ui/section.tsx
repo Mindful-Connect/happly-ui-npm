@@ -4,6 +4,10 @@ import * as React from 'react';
 
 import { cn } from '@/lib/happly-ui-utils';
 
+/**
+ * Two columns from `lg`. Inside an element with `data-stacked-sections`, such
+ * as an editor with a preview beside it, the header stays above the content.
+ */
 function SectionRoot({
   children,
   className,
@@ -12,7 +16,7 @@ function SectionRoot({
   return (
     <div
       className={cn(
-        'bg-bg-white-0 flex flex-col gap-6 rounded-3xl p-5 lg:flex-row lg:gap-[88px] lg:p-6',
+        'bg-bg-white-0 flex flex-col gap-6 rounded-3xl p-5 lg:flex-row lg:gap-[88px] lg:p-6 lg:in-data-stacked-sections:flex-col lg:in-data-stacked-sections:gap-5',
         className
       )}
       {...rest}
@@ -30,7 +34,10 @@ function SectionHeader({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn('flex shrink-0 flex-col gap-1 lg:w-[286px]', className)}
+      className={cn(
+        'flex shrink-0 flex-col gap-1 lg:w-[286px] lg:in-data-stacked-sections:w-full',
+        className
+      )}
       {...rest}
     >
       {children}

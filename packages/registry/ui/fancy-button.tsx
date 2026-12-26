@@ -19,8 +19,8 @@ export const fancyButtonVariants = tv({
       // base
       'group relative inline-flex items-center justify-center whitespace-nowrap text-label-sm outline-none',
       'transition-[background-color,color,box-shadow,scale,transform] duration-150 ease-out',
-      // disabled
-      'disabled:pointer-events-none disabled:text-text-disabled-300',
+      // disabled: no `pointer-events-none`, which would hide the cursor
+      'disabled:cursor-not-allowed disabled:text-text-disabled-300',
       'disabled:bg-bg-weak-50 disabled:bg-none disabled:shadow-none disabled:before:hidden disabled:after:hidden',
     ],
     icon: 'relative z-10 w-5 h-5 shrink-0',

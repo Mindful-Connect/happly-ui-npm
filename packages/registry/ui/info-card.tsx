@@ -21,7 +21,9 @@ export const infoCardVariants = tv({
       'shadow-card-raised',
     ],
     action: [
-      'flex aspect-square min-h-[70px] items-center justify-center overflow-visible rounded-xl bg-bg-white-0 p-2',
+      // A 70px square beside the items, a 70px bar under them. Not
+      // `aspect-square`: in a column that made it as tall as the card is wide.
+      'flex min-h-[70px] min-w-[70px] items-center justify-center overflow-visible rounded-xl bg-bg-white-0 p-2',
       'shadow-card-raised',
       'transition-colors duration-150 ease-out hover:bg-bg-weak-50 cursor-pointer',
     ],

@@ -103,6 +103,11 @@
             "type": "boolean",
             "default": "false",
             "description": "Disable all entry and floating animations. Animations are also disabled automatically when the reader has `prefers-reduced-motion: reduce` set."
+          },
+          {
+            "name": "overlayClassName",
+            "type": "string",
+            "description": "Classes for the layer behind the window, such as a higher z-index"
           }
         ]
       },

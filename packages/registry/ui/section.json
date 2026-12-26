@@ -28,6 +28,12 @@
         "description": "Section with a narrower header column.",
         "code": "<Section.Root>\n  <Section.Header className=\"w-[200px]\">\n    <Section.Title>Short header</Section.Title>\n    <Section.Description>Narrower left column.</Section.Description>\n  </Section.Header>\n  <Section.Content>{children}</Section.Content>\n</Section.Root>",
         "stories": ["WithCustomHeaderWidth"]
+      },
+      {
+        "title": "Stacked",
+        "description": "Inside an element with data-stacked-sections, such as an editor with a preview beside it, every section keeps its header above the content at any width.",
+        "code": "<div data-stacked-sections>\n  <Section.Composed title=\"Enter your business details\">\n    {children}\n  </Section.Composed>\n</div>",
+        "stories": ["Stacked"]
       }
     ],
     "api": [
