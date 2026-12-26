@@ -36,7 +36,7 @@ import { default as fancyButtonMeta, Playground as fancyButton_Playground, Varia
 import { default as fileCardMeta, UploadStates as fileCard_UploadStates, CompletedMediaTypes as fileCard_CompletedMediaTypes, Download as fileCard_Download, Compact as fileCard_Compact, Item as fileCard_Item, ItemDownload as fileCard_ItemDownload, ItemCompact as fileCard_ItemCompact } from '@/components/ui/file-card.stories';
 import { default as fileFormatIconMeta, Default as fileFormatIcon_Default, Colors as fileFormatIcon_Colors, Sizes as fileFormatIcon_Sizes } from '@/components/ui/file-format-icon.stories';
 import { default as fileUploadMeta, Document as fileUpload_Document, Image as fileUpload_Image, Video as fileUpload_Video, Audio as fileUpload_Audio, Archive as fileUpload_Archive, Attachment as fileUpload_Attachment, CustomOverrides as fileUpload_CustomOverrides, Dragging as fileUpload_Dragging, Disabled as fileUpload_Disabled } from '@/components/ui/file-upload.stories';
-import { default as filterDropdownMeta, CategoryMenu as filterDropdown_CategoryMenu, TextOptions as filterDropdown_TextOptions, BadgeOptions as filterDropdown_BadgeOptions, StatusBadgeOptions as filterDropdown_StatusBadgeOptions, WithSearch as filterDropdown_WithSearch, TwoLevelNavigation as filterDropdown_TwoLevelNavigation, FlatFilter as filterDropdown_FlatFilter, ComposedTwoLevel as filterDropdown_ComposedTwoLevel, ComposedFlat as filterDropdown_ComposedFlat, ComposedWithSearch as filterDropdown_ComposedWithSearch, ComposedWithBadges as filterDropdown_ComposedWithBadges, ComposedWithRemoteSearch as filterDropdown_ComposedWithRemoteSearch, ComposedTwoLevelWithRemote as filterDropdown_ComposedTwoLevelWithRemote } from '@/components/ui/filter-dropdown.stories';
+import { default as filterDropdownMeta, CategoryMenu as filterDropdown_CategoryMenu, TextOptions as filterDropdown_TextOptions, BadgeOptions as filterDropdown_BadgeOptions, StatusBadgeOptions as filterDropdown_StatusBadgeOptions, WithSearch as filterDropdown_WithSearch, TwoLevelNavigation as filterDropdown_TwoLevelNavigation, FlatFilter as filterDropdown_FlatFilter, ComposedTwoLevel as filterDropdown_ComposedTwoLevel, ComposedFlat as filterDropdown_ComposedFlat, ComposedSingle as filterDropdown_ComposedSingle, ComposedWithSearch as filterDropdown_ComposedWithSearch, ComposedWithBadges as filterDropdown_ComposedWithBadges, ComposedWithRemoteSearch as filterDropdown_ComposedWithRemoteSearch, ComposedTwoLevelWithRemote as filterDropdown_ComposedTwoLevelWithRemote } from '@/components/ui/filter-dropdown.stories';
 import { default as formFieldMeta, Playground as formField_Playground, Demo as formField_Demo, WithError as formField_WithError, Disabled as formField_Disabled, CompoundMode as formField_CompoundMode, FormValidation as formField_FormValidation, AutoBindingShowcase as formField_AutoBindingShowcase } from '@/components/ui/form-field.stories';
 import { default as hBuddyMeta, Default as hBuddy_Default, States as hBuddy_States, Sizes as hBuddy_Sizes, Medallion as hBuddy_Medallion, Moments as hBuddy_Moments, LookAt as hBuddy_LookAt, WithoutReact as hBuddy_WithoutReact } from '@/components/ui/h-buddy.stories';
 import { default as hMarkMeta, Default as hMark_Default, Sizes as hMark_Sizes, OnButtons as hMark_OnButtons, OnBadges as hMark_OnBadges } from '@/components/ui/h-mark.stories';
@@ -71,7 +71,7 @@ import { default as radioMeta, Playground as radio_Playground, Demo as radio_Dem
 import { default as rankedListMeta, Default as rankedList_Default, ManyRows as rankedList_ManyRows } from '@/components/ui/ranked-list.stories';
 import { default as regionMapMeta, Default as regionMap_Default, WithTopRegion as regionMap_WithTopRegion, Updates as regionMap_Updates } from '@/components/ui/region-map.stories';
 import { default as sectionToggleMeta, Playground as sectionToggle_Playground, Default as sectionToggle_Default, Collapsed as sectionToggle_Collapsed, Composed as sectionToggle_Composed } from '@/components/ui/section-toggle.stories';
-import { default as sectionMeta, Playground as section_Playground, Default as section_Default, WithCustomHeaderWidth as section_WithCustomHeaderWidth, Composed as section_Composed } from '@/components/ui/section.stories';
+import { default as sectionMeta, Playground as section_Playground, Default as section_Default, WithCustomHeaderWidth as section_WithCustomHeaderWidth, Composed as section_Composed, Stacked as section_Stacked } from '@/components/ui/section.stories';
 import { default as segmentBarMeta, Default as segmentBar_Default, RowsLegend as segmentBar_RowsLegend } from '@/components/ui/segment-bar.stories';
 import { default as selectMeta, Playground as select_Playground, Demo as select_Demo, WithLabelHint as select_WithLabelHint, WithIcons as select_WithIcons, Sizes as select_Sizes, WithCountryFlags as select_WithCountryFlags, WithUsers as select_WithUsers, Disabled as select_Disabled, Readonly as select_Readonly, Compact as select_Compact, CompactCountry as select_CompactCountry, CompactSizes as select_CompactSizes, InlineCountry as select_InlineCountry, InputWithInlineSelect as select_InputWithInlineSelect, WithInput as select_WithInput, WithInputSizes as select_WithInputSizes } from '@/components/ui/select.stories';
 import { default as skeletonMeta, Default as skeleton_Default, Card as skeleton_Card, Circular as skeleton_Circular } from '@/components/ui/skeleton.stories';
@@ -525,6 +525,7 @@ export const storyRegistry: Record<string, {
     'FlatFilter': filterDropdown_FlatFilter,
     'ComposedTwoLevel': filterDropdown_ComposedTwoLevel,
     'ComposedFlat': filterDropdown_ComposedFlat,
+    'ComposedSingle': filterDropdown_ComposedSingle,
     'ComposedWithSearch': filterDropdown_ComposedWithSearch,
     'ComposedWithBadges': filterDropdown_ComposedWithBadges,
     'ComposedWithRemoteSearch': filterDropdown_ComposedWithRemoteSearch,
@@ -909,7 +910,8 @@ export const storyRegistry: Record<string, {
     'Playground': section_Playground,
     'Default': section_Default,
     'WithCustomHeaderWidth': section_WithCustomHeaderWidth,
-    'Composed': section_Composed
+    'Composed': section_Composed,
+    'Stacked': section_Stacked
     }
   },
   'segment-bar': {

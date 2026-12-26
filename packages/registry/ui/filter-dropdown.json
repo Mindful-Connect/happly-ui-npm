@@ -18,6 +18,7 @@
     "input",
     "link-button",
     "loader",
+    "radio",
     "happly-ui-utils",
     "polymorphic"
   ],
@@ -78,6 +79,12 @@
         "description": "When a single filter is provided, the Composed variant skips the category menu and renders options directly.",
         "code": "<FilterDropdown.Composed\n  filters={[\n    { key: 'visibility', label: 'Visibility', options: [{ value: 'visible', label: 'Visible' }, { value: 'hidden', label: 'Hidden' }] },\n  ]}\n  selected={{ visibility: [] }}\n  onSelectedChange={(key, values) => setSelected(prev => ({ ...prev, [key]: values }))}\n  onApply={(sel) => console.log(sel)}\n>\n  <Button.Root>Visibility</Button.Root>\n</FilterDropdown.Composed>",
         "stories": ["ComposedFlat"]
+      },
+      {
+        "title": "Composed (One Option at a Time)",
+        "description": "Set single on a filter to show radio buttons without Select all. For lists where only one value can be used.",
+        "code": "<FilterDropdown.Composed\n  filters={[\n    { key: 'status', label: 'Status', single: true, options: [...] },\n  ]}\n  selected={selected}\n  onSelectedChange={(key, values) => setSelected({ ...selected, [key]: values })}\n>\n  <button>Status</button>\n</FilterDropdown.Composed>",
+        "stories": ["ComposedSingle"]
       },
       {
         "title": "Composed with Search",
@@ -229,9 +236,9 @@
         "props": [
           {
             "name": "maxHeight",
-            "type": "number",
+            "type": "number | string",
             "default": "280",
-            "description": "Maximum height in pixels before scrolling"
+            "description": "Maximum height before scrolling, in pixels or as a CSS value"
           },
           {
             "name": "onScrollEnd",
@@ -385,6 +392,24 @@
             "description": "Custom label for the apply button"
           },
           {
+            "name": "resetLabel",
+            "type": "string",
+            "default": "'Reset filter'",
+            "description": "Custom label for the reset button"
+          },
+          {
+            "name": "backLabel",
+            "type": "string",
+            "default": "'Back'",
+            "description": "Custom label for the back button"
+          },
+          {
+            "name": "selectAllLabel",
+            "type": "string",
+            "default": "'Select all'",
+            "description": "Custom label for the select all option"
+          },
+          {
             "name": "open",
             "type": "boolean",
             "description": "Controlled open state"
@@ -414,6 +439,12 @@
             "name": "icon",
             "type": "React.ElementType",
             "description": "Icon shown in the category menu"
+          },
+          {
+            "name": "single",
+            "type": "boolean",
+            "default": "false",
+            "description": "One option at a time: radio buttons, and no Select all"
           },
           {
             "name": "searchable",

@@ -527,6 +527,40 @@ export const ComposedFlat = {
   },
 };
 
+// ─── Composed (One option at a time) ───────────────────────
+
+export const ComposedSingle = {
+  render: function Render() {
+    const [selected, setSelected] = useState<Record<string, string[]>>({
+      visibility: [],
+    });
+
+    return (
+      <FilterDropdown.Composed
+        filters={[
+          {
+            key: 'visibility',
+            label: 'Visibility',
+            icon: RiEyeLine,
+            single: true,
+            options: VISIBILITY_OPTIONS.map((o) => ({ value: o, label: o })),
+          },
+        ]}
+        selected={selected}
+        onSelectedChange={(key, values) =>
+          setSelected((prev) => ({ ...prev, [key]: values }))
+        }
+        onApply={(sel) => alert(JSON.stringify(sel, null, 2))}
+      >
+        <Button.Root variant='neutral' mode='stroke'>
+          <Button.Icon as={RiFilterLine} />
+          Visibility
+        </Button.Root>
+      </FilterDropdown.Composed>
+    );
+  },
+};
+
 // ─── Composed with Search ──────────────────────────────────
 
 export const ComposedWithSearch = {

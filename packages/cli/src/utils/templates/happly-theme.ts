@@ -373,6 +373,11 @@ export const HAPPLY_THEME_V4 = `/* HapplyUI Design Tokens — https://ui.happly.
   --color-chart-6: oklch(0.811 0.101 293.571);
   --color-chart-7: oklch(0.894 0.055 293.283);
   --color-chart-8: oklch(0.943 0.028 294.588);
+  /* Text on steps 2 to 5 of the segmented bar. Change them with the ramp. */
+  --color-chart-2-contrast: var(--color-static-white);
+  --color-chart-3-contrast: var(--color-static-white);
+  --color-chart-4-contrast: var(--color-chart-1);
+  --color-chart-5-contrast: var(--color-chart-1);
   /* The featured bucket's label pill, and the trend line. */
   --color-chart-highlight: var(--color-purple-700);
   --color-chart-highlight-bg: oklch(0.406 0.191 288.422 / 0.16);
@@ -1640,6 +1645,11 @@ export const HAPPLY_THEME_V3 = `/* HapplyUI Design Tokens — https://ui.happly.
   --color-chart-6: oklch(0.811 0.101 293.571);
   --color-chart-7: oklch(0.894 0.055 293.283);
   --color-chart-8: oklch(0.943 0.028 294.588);
+  /* Text on steps 2 to 5 of the segmented bar. Change them with the ramp. */
+  --color-chart-2-contrast: var(--color-static-white);
+  --color-chart-3-contrast: var(--color-static-white);
+  --color-chart-4-contrast: var(--color-chart-1);
+  --color-chart-5-contrast: var(--color-chart-1);
   /* The featured bucket's label pill, and the trend line. */
   --color-chart-highlight: var(--color-purple-700);
   --color-chart-highlight-bg: oklch(0.406 0.191 288.422 / 0.16);

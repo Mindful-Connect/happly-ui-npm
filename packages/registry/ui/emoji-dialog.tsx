@@ -193,6 +193,8 @@ type EmojiDialogContentProps = React.ComponentPropsWithoutRef<
   disableAnimations?: boolean;
   /** Accessible name of the built-in close button. */
   closeLabel?: string;
+  /** Classes for the layer behind the window, such as a higher `z-*`. */
+  overlayClassName?: string;
 };
 
 const EmojiDialogContent = React.forwardRef<
@@ -207,13 +209,14 @@ const EmojiDialogContent = React.forwardRef<
       showBackground = true,
       disableAnimations = false,
       closeLabel = 'Close',
+      overlayClassName,
       ...rest
     },
     forwardedRef
   ) => (
     <AnimationContext.Provider value={{ disableAnimations }}>
       <EmojiDialogPortal>
-        <EmojiDialogOverlay>
+        <EmojiDialogOverlay className={overlayClassName}>
           <DialogPrimitive.Content
             ref={forwardedRef}
             // Radix hides the page behind but leaves aria-modal unset.
