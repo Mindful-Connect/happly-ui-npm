@@ -16,8 +16,8 @@
     "examples": [
       {
         "title": "Color",
-        "description": "Progress bars in all available colors: blue (default), red, orange, green, and primary.",
-        "code": "<ProgressBar.Root value={50} color=\"blue\" />\n<ProgressBar.Root value={50} color=\"red\" />\n<ProgressBar.Root value={50} color=\"primary\" />",
+        "description": "Progress bars in all available colors: blue (default), red, orange, green, primary, and neutral.",
+        "code": "<ProgressBar.Root value={50} color=\"blue\" />\n<ProgressBar.Root value={50} color=\"red\" />\n<ProgressBar.Root value={50} color=\"primary\" />\n<ProgressBar.Root value={50} color=\"neutral\" />",
         "stories": ["Color"]
       },
       {
@@ -58,7 +58,7 @@
         "props": [
           {
             "name": "color",
-            "type": "'blue' | 'red' | 'orange' | 'green' | 'primary'",
+            "type": "'blue' | 'red' | 'orange' | 'green' | 'primary' | 'neutral'",
             "default": "'blue'",
             "description": "The color of the progress indicator"
           },

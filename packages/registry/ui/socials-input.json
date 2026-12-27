@@ -107,7 +107,7 @@
           {
             "name": "labels",
             "type": "Partial<SocialsInputLabels>",
-            "description": "Override labels for i18n. Keys: placeholder, errorUrl, errorCalendarUrl, errorZoomUrl."
+            "description": "Override labels for i18n. Text keys: placeholder, errorUrl, errorCalendarUrl, errorZoomUrl, allAdded. Function keys: noMatch (query) => string, and removeLink, linkField, saveLink, cancelLink (platform) => string."
           }
         ]
       }

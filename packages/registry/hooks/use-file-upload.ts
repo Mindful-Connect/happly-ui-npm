@@ -88,6 +88,20 @@ export function useFileUpload(
   } = options;
 
   const [files, setFiles] = React.useState<UploadFile[]>([]);
+  const filesRef = React.useRef(files);
+
+  // Uppy can fire several events before React renders again, so the ref is
+  // updated together with the state and handlers always read the newest list.
+  const updateFiles = React.useCallback(
+    (next: UploadFile[] | ((prev: UploadFile[]) => UploadFile[])) => {
+      const nextVal =
+        typeof next === 'function' ? next(filesRef.current) : next;
+      filesRef.current = nextVal;
+      setFiles(nextVal);
+    },
+    []
+  );
+
   const [isDraggingOver, setIsDraggingOver] = React.useState(false);
   const dragCounterRef = React.useRef(0);
   const inputRef = React.useRef<HTMLInputElement>(null);
@@ -103,6 +117,8 @@ export function useFileUpload(
     onUploadError,
     onFileRemove,
     onRestrictionFailed,
+    endpoint,
+    baseUrl,
   });
 
   React.useEffect(() => {
@@ -115,6 +131,8 @@ export function useFileUpload(
       onUploadError,
       onFileRemove,
       onRestrictionFailed,
+      endpoint,
+      baseUrl,
     };
   }, [
     headers,
@@ -125,6 +143,8 @@ export function useFileUpload(
     onUploadError,
     onFileRemove,
     onRestrictionFailed,
+    endpoint,
+    baseUrl,
   ]);
 
   // Create Uppy instance
@@ -149,44 +169,64 @@ export function useFileUpload(
           providerId: pid,
           assetType: at,
           acl: a,
+          endpoint: currentEndpoint,
+          baseUrl: currentBaseUrl,
         } = latestPropsRef.current;
-        const authHeaders = getHeaders?.() ?? {};
 
-        const preSignedResponse = await fetch(`${baseUrl}${endpoint}`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...authHeaders,
-          },
-          body: JSON.stringify({
-            type: at,
-            provider_id: pid,
-            content_type: file.type,
-            acl: a,
-          }),
-        });
+        try {
+          const authHeaders = getHeaders?.() ?? {};
+          const preSignedResponse = await fetch(
+            `${currentBaseUrl}${currentEndpoint}`,
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                ...authHeaders,
+              },
+              body: JSON.stringify({
+                type: at,
+                provider_id: pid,
+                content_type: file.type,
+                acl: a,
+              }),
+            }
+          );
 
-        if (!preSignedResponse.ok) {
-          const errorData = await preSignedResponse.json().catch(() => ({}));
-          throw new Error(errorData.message || 'Failed to get upload URL');
+          if (!preSignedResponse.ok) {
+            const errorData = await preSignedResponse.json().catch(() => ({}));
+            throw new Error(errorData.message || 'Failed to get upload URL');
+          }
+
+          const { item } = await preSignedResponse.json();
+
+          uppyInstance.setFileMeta(file.id, {
+            publicUrl: item.url,
+            key: item.key,
+            signedHeaders: item.headers,
+          });
+
+          return item.signedUrl;
+        } catch (err) {
+          // Uppy only reports errors of the upload itself. Without this a
+          // refused signed URL left the file on "uploading" for good.
+          uppyInstance.emit(
+            'upload-error',
+            file,
+            err instanceof Error ? err : new Error('Failed to get upload URL')
+          );
+          throw err;
         }
-
-        const { item } = await preSignedResponse.json();
-
-        uppyInstance.setFileMeta(file.id, {
-          publicUrl: item.url,
-          key: item.key,
-          signedHeaders: item.headers,
-        });
-
-        return item.signedUrl;
       },
       method: 'PUT',
       formData: false,
       headers: (file: UppyFile<UppyMeta, UppyBody>) => {
-        const extraHeaders = file?.meta?.signedHeaders || {};
+        const extraHeaders =
+          (file?.meta?.signedHeaders as Record<string, string>) || {};
+        const hasContentType = Object.keys(extraHeaders).some(
+          (k) => k.toLowerCase() === 'content-type'
+        );
         return {
-          'Content-Type': file.type,
+          ...(hasContentType ? {} : { 'Content-Type': file.type }),
           ...extraHeaders,
         };
       },
@@ -198,6 +238,21 @@ export function useFileUpload(
     return uppyInstance;
   });
 
+  const allowedFileTypesStr = allowedFileTypes?.join(',');
+
+  // Keep the restrictions in step with the props
+  React.useEffect(() => {
+    uppy.setOptions({
+      restrictions: {
+        maxFileSize,
+        maxNumberOfFiles: maxFiles,
+        allowedFileTypes: allowedFileTypesStr
+          ? allowedFileTypesStr.split(',')
+          : null,
+      },
+    });
+  }, [uppy, maxFileSize, maxFiles, allowedFileTypesStr]);
+
   // Wire Uppy events
   React.useEffect(() => {
     const onFileAdded = (file: UppyFile<UppyMeta, UppyBody>) => {
@@ -207,7 +262,7 @@ export function useFileUpload(
         ? URL.createObjectURL(file.data as Blob)
         : undefined;
 
-      setFiles((prev) => [
+      updateFiles((prev) => [
         ...prev,
         {
           id: file.id,
@@ -232,7 +287,7 @@ export function useFileUpload(
         ? Math.round((progress.bytesUploaded / progress.bytesTotal) * 100)
         : 0;
 
-      setFiles((prev) =>
+      updateFiles((prev) =>
         prev.map((f) => (f.id === file.id ? { ...f, progress: pct } : f))
       );
     };
@@ -242,20 +297,20 @@ export function useFileUpload(
     ) => {
       if (!file) return;
 
-      setFiles((prev) =>
-        prev.map((f) => {
-          if (f.id !== file.id) return f;
-          const updated: UploadFile = {
-            ...f,
-            status: 'completed',
-            progress: 100,
-            url: (file.meta?.publicUrl as string) ?? undefined,
-            key: (file.meta?.key as string) ?? undefined,
-          };
-          latestPropsRef.current.onUploadSuccess?.(updated);
-          return updated;
-        })
-      );
+      const existingFile = filesRef.current.find((f) => f.id === file.id);
+      if (!existingFile) return;
+
+      const updated: UploadFile = {
+        ...existingFile,
+        status: 'completed',
+        progress: 100,
+        url: (file.meta?.publicUrl as string) ?? undefined,
+        key: (file.meta?.key as string) ?? undefined,
+      };
+
+      updateFiles((prev) => prev.map((f) => (f.id === file.id ? updated : f)));
+
+      latestPropsRef.current.onUploadSuccess?.(updated);
     };
 
     const onUploadError = (
@@ -264,21 +319,18 @@ export function useFileUpload(
     ) => {
       if (!file) return;
 
-      setFiles((prev) =>
-        prev.map((f) => {
-          if (f.id !== file.id) return f;
-          const updated: UploadFile = {
-            ...f,
-            status: 'failed',
-            error: error?.message ?? 'Upload failed',
-          };
-          latestPropsRef.current.onUploadError?.(
-            updated,
-            new Error(error.message)
-          );
-          return updated;
-        })
-      );
+      const existingFile = filesRef.current.find((f) => f.id === file.id);
+      if (!existingFile) return;
+
+      const updated: UploadFile = {
+        ...existingFile,
+        status: 'failed',
+        error: error?.message ?? 'Upload failed',
+      };
+
+      updateFiles((prev) => prev.map((f) => (f.id === file.id ? updated : f)));
+
+      latestPropsRef.current.onUploadError?.(updated, new Error(error.message));
     };
 
     const onRestrictionFailed = (
@@ -301,34 +353,32 @@ export function useFileUpload(
       uppy.off('upload-error', onUploadError);
       uppy.off('restriction-failed', onRestrictionFailed);
     };
-  }, [uppy]);
+  }, [uppy, updateFiles]);
 
   // Cleanup on unmount
   React.useEffect(() => {
     return () => {
       // Revoke all preview URLs
-      files.forEach((f) => {
+      filesRef.current.forEach((f) => {
         if (f.preview) URL.revokeObjectURL(f.preview);
       });
       uppy.clear();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [uppy]);
 
   // ─── Methods ──────────────────────────────────────────────────────────────
 
   const addFiles = React.useCallback(
     (newFiles: File[]) => {
-      // When maxFiles is 1, clear existing files so the new one can replace it
       const currentFiles = uppy.getFiles();
       if (maxFiles === 1 && currentFiles.length > 0) {
         currentFiles.forEach((f) => {
-          const existing = files.find((ef) => ef.id === f.id);
+          const existing = filesRef.current.find((ef) => ef.id === f.id);
           if (existing?.preview) URL.revokeObjectURL(existing.preview);
           uppy.removeFile(f.id);
         });
         rawFilesRef.current.clear();
-        setFiles([]);
+        updateFiles([]);
       }
 
       newFiles.forEach((file) => {
@@ -351,15 +401,15 @@ export function useFileUpload(
         inputRef.current.value = '';
       }
     },
-    [uppy, maxFiles, files]
+    [uppy, maxFiles, updateFiles]
   );
 
   const removeFile = React.useCallback(
     (id: string) => {
-      const file = files.find((f) => f.id === id);
+      const file = filesRef.current.find((f) => f.id === id);
       if (file?.preview) URL.revokeObjectURL(file.preview);
 
-      setFiles((prev) => prev.filter((f) => f.id !== id));
+      updateFiles((prev) => prev.filter((f) => f.id !== id));
       rawFilesRef.current.delete(id);
 
       try {
@@ -370,7 +420,7 @@ export function useFileUpload(
 
       if (file) latestPropsRef.current.onFileRemove?.(file);
     },
-    [files, uppy]
+    [uppy, updateFiles]
   );
 
   const retryFile = React.useCallback(
@@ -378,17 +428,19 @@ export function useFileUpload(
       const rawFile = rawFilesRef.current.get(id);
       if (!rawFile) return;
 
-      // Remove old entry
+      // Revoke preview URL of the retried file to prevent memory leaks
+      const existing = filesRef.current.find((f) => f.id === id);
+      if (existing?.preview) URL.revokeObjectURL(existing.preview);
+
       try {
         uppy.removeFile(id);
       } catch {
         // Already removed
       }
 
-      setFiles((prev) => prev.filter((f) => f.id !== id));
+      updateFiles((prev) => prev.filter((f) => f.id !== id));
       rawFilesRef.current.delete(id);
 
-      // Re-add
       try {
         const newId = uppy.addFile({
           source: 'file input',
@@ -401,17 +453,17 @@ export function useFileUpload(
         console.error('useFileUpload: retry error', err);
       }
     },
-    [uppy]
+    [uppy, updateFiles]
   );
 
   const clearFiles = React.useCallback(() => {
-    files.forEach((f) => {
+    filesRef.current.forEach((f) => {
       if (f.preview) URL.revokeObjectURL(f.preview);
     });
-    setFiles([]);
+    updateFiles([]);
     rawFilesRef.current.clear();
     uppy.clear();
-  }, [files, uppy]);
+  }, [uppy, updateFiles]);
 
   const openFilePicker = React.useCallback(() => {
     inputRef.current?.click();

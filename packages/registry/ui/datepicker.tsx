@@ -10,7 +10,29 @@ import { cn } from '@/lib/happly-ui-utils';
 
 type CalendarView = 'days' | 'months' | 'years';
 
-export type CalendarProps = React.ComponentProps<typeof DayPicker>;
+type CalendarNavLabels = {
+  previousMonth: string;
+  nextMonth: string;
+  previousYear: string;
+  nextYear: string;
+  /** The arrows of the year grid, which shows 12 years at a time. */
+  previousYears: string;
+  nextYears: string;
+};
+
+const DEFAULT_NAV_LABELS: CalendarNavLabels = {
+  previousMonth: 'Go to previous month',
+  nextMonth: 'Go to next month',
+  previousYear: 'Previous year',
+  nextYear: 'Next year',
+  previousYears: 'Previous 12 years',
+  nextYears: 'Next 12 years',
+};
+
+export type CalendarProps = React.ComponentProps<typeof DayPicker> & {
+  /** Names of the arrow buttons for screen readers, for i18n. */
+  navLabels?: Partial<CalendarNavLabels>;
+};
 
 const MONTHS = [
   'Jan',
@@ -71,6 +93,7 @@ function MonthGrid({
   onNextYear,
   onClickCaption,
   intlLocale,
+  navLabels,
 }: {
   displayYear: number;
   currentMonth: number;
@@ -80,13 +103,14 @@ function MonthGrid({
   onNextYear: () => void;
   onClickCaption: () => void;
   intlLocale: string;
+  navLabels: CalendarNavLabels;
 }) {
   return (
     <div className='flex min-h-[292px] w-[332px] max-w-full grow flex-col gap-y-3 p-4'>
       <div className='bg-bg-weak-50 relative flex h-9 shrink-0 items-center justify-center rounded-lg'>
         <button
           type='button'
-          aria-label='Previous year'
+          aria-label={navLabels.previousYear}
           className={cn(navButtonClass, 'top-1/2 left-1.5 -translate-y-1/2')}
           onClick={onPrevYear}
         >
@@ -101,7 +125,7 @@ function MonthGrid({
         </button>
         <button
           type='button'
-          aria-label='Next year'
+          aria-label={navLabels.nextYear}
           className={cn(navButtonClass, 'top-1/2 right-1.5 -translate-y-1/2')}
           onClick={onNextYear}
         >
@@ -139,12 +163,14 @@ function YearGrid({
   onSelectYear,
   onPrevChunk,
   onNextChunk,
+  navLabels,
 }: {
   startYear: number;
   currentYear: number;
   onSelectYear: (year: number) => void;
   onPrevChunk: () => void;
   onNextChunk: () => void;
+  navLabels: CalendarNavLabels;
 }) {
   const years = Array.from({ length: 12 }, (_, i) => startYear + i);
   const endYear = startYear + 11;
@@ -154,7 +180,7 @@ function YearGrid({
       <div className='bg-bg-weak-50 relative flex h-9 shrink-0 items-center justify-center rounded-lg'>
         <button
           type='button'
-          aria-label='Previous 12 years'
+          aria-label={navLabels.previousYears}
           className={cn(navButtonClass, 'top-1/2 left-1.5 -translate-y-1/2')}
           onClick={onPrevChunk}
         >
@@ -165,7 +191,7 @@ function YearGrid({
         </span>
         <button
           type='button'
-          aria-label='Next 12 years'
+          aria-label={navLabels.nextYears}
           className={cn(navButtonClass, 'top-1/2 right-1.5 -translate-y-1/2')}
           onClick={onNextChunk}
         >
@@ -202,8 +228,11 @@ function Calendar({
   month: controlledMonth,
   onMonthChange,
   defaultMonth,
+  labels,
+  navLabels: navLabelsProp,
   ...rest
 }: CalendarProps) {
+  const navLabels = { ...DEFAULT_NAV_LABELS, ...navLabelsProp };
   const [view, setView] = React.useState<CalendarView>('days');
   // Proposed logic for internalMonth initialization
   const [internalMonth, setInternalMonth] = React.useState(() => {
@@ -308,6 +337,7 @@ function Calendar({
             onSelectYear={handleYearSelect}
             onPrevChunk={() => setYearGridStart((s) => s - 12)}
             onNextChunk={() => setYearGridStart((s) => s + 12)}
+            navLabels={navLabels}
           />
         )}
 
@@ -328,6 +358,7 @@ function Calendar({
               handleMonthChange(next);
             }}
             intlLocale={intlLocale}
+            navLabels={navLabels}
             onClickCaption={() => {
               setYearGridStart(
                 displayMonth.getFullYear() - (displayMonth.getFullYear() % 20)
@@ -342,6 +373,11 @@ function Calendar({
             showOutsideDays={showOutsideDays}
             month={displayMonth}
             onMonthChange={handleMonthChange}
+            labels={{
+              labelPrevious: () => navLabels.previousMonth,
+              labelNext: () => navLabels.nextMonth,
+              ...labels,
+            }}
             classNames={{
               multiple_months: 'grow',
               // Seven 36px days need 276px, more than a 320px screen leaves at p-4.

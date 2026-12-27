@@ -69,13 +69,31 @@ function sameKeys(a: string[], b: string[]) {
 
 // Keys that appeared in a list that already had content. An empty previous
 // list (first render, or a fetch that had not resolved yet) and a wholesale
-// replacement (switching conversation) are batches, not new mail.
+// replacement (switching conversation) are batches, not new mail. A key that
+// takes the place of one that left is the same message under a new id (a draft
+// id swapped for the saved one): it already played its entrance.
 function addedKeys(prev: string[], next: string[]): ReadonlySet<string> {
-  if (prev.length === 0) return NONE_ANIMATED;
   const previous = new Set(prev);
-  const added = next.filter((key) => !previous.has(key));
-  if (added.length === 0 || added.length === next.length) return NONE_ANIMATED;
-  return new Set(added);
+  const current = new Set(next);
+  if (!next.some((key) => previous.has(key))) return NONE_ANIMATED;
+
+  // How many keys left right after each key that stayed (`null` = the start).
+  const leftAfter = new Map<string | null, number>();
+  let anchor: string | null = null;
+  for (const key of prev) {
+    if (current.has(key)) anchor = key;
+    else leftAfter.set(anchor, (leftAfter.get(anchor) ?? 0) + 1);
+  }
+
+  const added = new Set<string>();
+  anchor = null;
+  for (const key of next) {
+    const left = leftAfter.get(anchor) ?? 0;
+    if (previous.has(key)) anchor = key;
+    else if (left > 0) leftAfter.set(anchor, left - 1);
+    else added.add(key);
+  }
+  return added;
 }
 
 type ChatListProps = React.HTMLAttributes<HTMLDivElement> & {
@@ -176,7 +194,8 @@ type ChatMessageProps = React.HTMLAttributes<HTMLDivElement> & {
    * Play the entrance animation on mount. Defaults to what the parent List
    * works out from its message keys: a message added to a list that was
    * already showing messages animates; a batch (the first render, a fetch
-   * resolving, a conversation swapped in) does not.
+   * resolving, a conversation swapped in) does not, and neither does a message
+   * that takes the place of another (a draft id swapped for the saved one).
    */
   animateIn?: boolean;
 };
@@ -573,7 +592,9 @@ const ChatInput = React.forwardRef<HTMLTextAreaElement, ChatInputProps>(
 
         <textarea
           ref={setRefs}
-          aria-label='Message'
+          // the placeholder is what the consumer translates; pass `aria-label`
+          // to name the field differently
+          aria-label={placeholder || 'Message'}
           value={value}
           onChange={(event) => setValue(event.target.value)}
           onKeyDown={handleKeyDown}

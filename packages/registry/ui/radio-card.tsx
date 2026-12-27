@@ -188,6 +188,10 @@ const RadioCardItem = React.forwardRef<HTMLLabelElement, RadioCardItemProps>(
     const contentId = React.useId();
     const titleId = `${contentId}-title`;
     const descriptionId = `${contentId}-description`;
+    // Title and Description are optional and can carry their own id, so each
+    // one reports the id it rendered and the indicator never points to nothing.
+    const [labelledBy, setLabelledBy] = React.useState<string>();
+    const [describedBy, setDescribedBy] = React.useState<string>();
 
     // One gesture can reach this label as up to three clicks: the real one,
     // the copy the browser forwards to the control the label wraps (the Radix
@@ -211,7 +215,16 @@ const RadioCardItem = React.forwardRef<HTMLLabelElement, RadioCardItemProps>(
 
     return (
       <RadioCardItemContext.Provider
-        value={{ value, disabled: resolvedDisabled, titleId, descriptionId }}
+        value={{
+          value,
+          disabled: resolvedDisabled,
+          titleId,
+          descriptionId,
+          labelledBy,
+          describedBy,
+          setLabelledBy,
+          setDescribedBy,
+        }}
       >
         <label
           ref={forwardedRef}
@@ -232,13 +245,30 @@ RadioCardItem.displayName = 'RadioCardItem';
 type RadioCardItemContextType = {
   value: string;
   disabled?: boolean;
+  /** Ids the Title and Description use when they have none of their own. */
   titleId?: string;
   descriptionId?: string;
+  /** Ids of the Title and Description that are rendered, if any. */
+  labelledBy?: string;
+  describedBy?: string;
+  setLabelledBy?: (id: string | undefined) => void;
+  setDescribedBy?: (id: string | undefined) => void;
 };
 
 const RadioCardItemContext = React.createContext<RadioCardItemContextType>({
   value: '',
 });
+
+/** Reports the id of a part to its Item for as long as the part is rendered. */
+function useReportId(
+  id: string | undefined,
+  setId: RadioCardItemContextType['setLabelledBy']
+) {
+  React.useEffect(() => {
+    setId?.(id);
+    return () => setId?.(undefined);
+  }, [id, setId]);
+}
 
 // ─── Indicator ────────────────────────────────────────────
 
@@ -266,7 +296,7 @@ const RadioCardIndicator = React.forwardRef<
       onValueChange,
       value: groupValue,
     } = React.useContext(RadioCardContext);
-    const { value, disabled, titleId, descriptionId } =
+    const { value, disabled, labelledBy, describedBy } =
       React.useContext(RadioCardItemContext);
 
     // Deselect belongs on the control, not on the card: exactly one click per
@@ -288,8 +318,8 @@ const RadioCardIndicator = React.forwardRef<
         value={value}
         disabled={disabled}
         aria-label={ariaLabel}
-        aria-labelledby={ariaLabel ? undefined : (ariaLabelledBy ?? titleId)}
-        aria-describedby={ariaDescribedBy ?? descriptionId}
+        aria-labelledby={ariaLabel ? undefined : (ariaLabelledBy ?? labelledBy)}
+        aria-describedby={ariaDescribedBy ?? describedBy}
         onClick={handleClick}
         {...props}
       />
@@ -333,13 +363,15 @@ const RadioCardTitle = React.forwardRef<
   React.ComponentPropsWithoutRef<'span'>
 >(({ className, id, ...rest }, forwardedRef) => {
   const { hasError } = React.useContext(RadioCardContext);
-  const { titleId } = React.useContext(RadioCardItemContext);
+  const { titleId, setLabelledBy } = React.useContext(RadioCardItemContext);
   const { title } = radioCardVariants({ hasError });
+  const resolvedId = id ?? titleId;
+  useReportId(resolvedId, setLabelledBy);
 
   return (
     <span
       ref={forwardedRef}
-      id={id ?? titleId}
+      id={resolvedId}
       className={title({ class: className })}
       {...rest}
     />
@@ -354,13 +386,16 @@ const RadioCardDescription = React.forwardRef<
   React.ComponentPropsWithoutRef<'p'>
 >(({ className, id, ...rest }, forwardedRef) => {
   const { hasError } = React.useContext(RadioCardContext);
-  const { descriptionId } = React.useContext(RadioCardItemContext);
+  const { descriptionId, setDescribedBy } =
+    React.useContext(RadioCardItemContext);
   const { description } = radioCardVariants({ hasError });
+  const resolvedId = id ?? descriptionId;
+  useReportId(resolvedId, setDescribedBy);
 
   return (
     <p
       ref={forwardedRef}
-      id={id ?? descriptionId}
+      id={resolvedId}
       className={description({ class: className })}
       {...rest}
     />

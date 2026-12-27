@@ -89,7 +89,7 @@
             "name": "animateIn",
             "type": "boolean",
             "default": "auto",
-            "description": "Play the entrance animation on mount. By default the List works this out from the message keys: a message added to a list that was already showing messages animates, while a batch (the first render, a fetch resolving, a conversation swapped in) does not."
+            "description": "Play the entrance animation on mount. By default the List works this out from the message keys: a message added to a list that was already showing messages animates, while a batch (the first render, a fetch resolving, a conversation swapped in) does not, and neither does a message that takes the place of another (a draft id swapped for the saved one)."
           }
         ]
       },
@@ -167,7 +167,7 @@
             "name": "placeholder",
             "type": "string",
             "default": "'Write a message...'",
-            "description": "Placeholder text"
+            "description": "Placeholder text. It also names the field for screen readers, unless you pass aria-label."
           },
           {
             "name": "onAttach",

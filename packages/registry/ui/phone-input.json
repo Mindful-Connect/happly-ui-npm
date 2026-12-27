@@ -70,7 +70,7 @@
           {
             "name": "onValueChange",
             "type": "(e164: string) => void",
-            "description": "Callback when value changes."
+            "description": "Callback when value changes. Receives an empty string when the field has no digits."
           },
           {
             "name": "country",
@@ -114,6 +114,12 @@
             "name": "countryName",
             "type": "string",
             "description": "Form field name the country select binds to inside a FormField.Root with react-hook-form. Omit it and the select stays internal — it never reads or writes the phone number's own field."
+          },
+          {
+            "name": "countryLabel",
+            "type": "string",
+            "default": "'Country'",
+            "description": "Name of the country select for screen readers, announced before the dial code."
           }
         ]
       }

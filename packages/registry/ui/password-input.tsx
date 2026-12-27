@@ -31,6 +31,26 @@ type PasswordCriterion = {
   met: boolean;
 };
 
+type PasswordInputLabels = {
+  showPassword: string;
+  hidePassword: string;
+  /** Name of the strength bar. */
+  strength: string;
+  /** Value of the strength bar, e.g. "Level 2 of 3". */
+  strengthLevel: (level: number, levels: number) => string;
+  met: string;
+  notMet: string;
+};
+
+const DEFAULT_LABELS: PasswordInputLabels = {
+  showPassword: 'Show password',
+  hidePassword: 'Hide password',
+  strength: 'Password strength',
+  strengthLevel: (level, levels) => `Level ${level} of ${levels}`,
+  met: 'Met',
+  notMet: 'Not met',
+};
+
 type PasswordInputProps = Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
   'type' | 'size'
@@ -43,6 +63,8 @@ type PasswordInputProps = Omit<
   showStrength?: boolean;
   criteria?: PasswordCriterion[];
   criteriaLabel?: string;
+  /** Override the built-in text for i18n. */
+  labels?: Partial<PasswordInputLabels>;
 };
 
 const PasswordInputRoot = React.forwardRef<
@@ -60,6 +82,7 @@ const PasswordInputRoot = React.forwardRef<
       showStrength = false,
       criteria,
       criteriaLabel = 'Must contain at least:',
+      labels: labelsProp,
       disabled,
       ...rest
     },
@@ -68,6 +91,7 @@ const PasswordInputRoot = React.forwardRef<
     const formField = useFormField();
     const resolvedHasError = hasError ?? formField.hasError;
     const resolvedDisabled = disabled ?? formField.disabled;
+    const labels = { ...DEFAULT_LABELS, ...labelsProp };
     const [visible, setVisible] = React.useState(false);
 
     const metCount = criteria?.filter((c) => c.met).length ?? 0;
@@ -89,7 +113,7 @@ const PasswordInputRoot = React.forwardRef<
               type='button'
               onClick={() => setVisible((v) => !v)}
               disabled={resolvedDisabled}
-              aria-label={visible ? 'Hide password' : 'Show password'}
+              aria-label={visible ? labels.hidePassword : labels.showPassword}
               aria-pressed={visible}
               className={cn(
                 'relative flex h-5 w-5 shrink-0 items-center justify-center rounded-md',
@@ -122,14 +146,22 @@ const PasswordInputRoot = React.forwardRef<
 
         {showStrength && criteria && totalCriteria > 0 && (
           <div className='flex flex-col gap-2 pt-1.5'>
-            <LevelBar levels={totalCriteria} level={metCount} />
+            <LevelBar
+              levels={totalCriteria}
+              level={metCount}
+              aria-label={labels.strength}
+              aria-valuetext={labels.strengthLevel(metCount, totalCriteria)}
+            />
             <div className='text-paragraph-xs text-text-sub-600'>
               {criteriaLabel}
             </div>
             {criteria.map((c) => (
               <div
                 key={c.key}
-                className='text-paragraph-xs text-text-sub-600 flex items-center gap-1.5'
+                // `relative` keeps the hidden Met / Not met text in its row.
+                // Without it the text is placed against the page and makes
+                // the frame around a long form scrollable.
+                className='text-paragraph-xs text-text-sub-600 relative flex items-center gap-1.5'
               >
                 {c.met ? (
                   <RiCheckboxCircleFill
@@ -145,7 +177,9 @@ const PasswordInputRoot = React.forwardRef<
                 {c.label}
                 {/* The icon and its color are the only "met" cue on screen —
                     give assistive tech the same information as text. */}
-                <span className='sr-only'>{c.met ? 'Met' : 'Not met'}</span>
+                <span className='sr-only'>
+                  {c.met ? labels.met : labels.notMet}
+                </span>
               </div>
             ))}
           </div>
@@ -156,4 +190,8 @@ const PasswordInputRoot = React.forwardRef<
 );
 PasswordInputRoot.displayName = 'PasswordInputRoot';
 
-export { PasswordInputRoot as Root, type PasswordCriterion };
+export {
+  PasswordInputRoot as Root,
+  type PasswordCriterion,
+  type PasswordInputLabels,
+};

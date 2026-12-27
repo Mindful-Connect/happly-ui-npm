@@ -19,8 +19,8 @@ export const compactButtonVariants = tv({
       // base
       'relative flex shrink-0 items-center justify-center outline-none',
       'transition-[background-color,border-color,color,box-shadow,scale,transform] duration-150 ease-out',
-      // disabled
-      'disabled:pointer-events-none disabled:border-transparent disabled:bg-transparent disabled:text-text-disabled-300 disabled:shadow-none',
+      // disabled: no `pointer-events-none`, which would hide the cursor
+      'disabled:cursor-not-allowed disabled:border-transparent disabled:bg-transparent disabled:text-text-disabled-300 disabled:shadow-none',
     ],
     icon: '',
   },

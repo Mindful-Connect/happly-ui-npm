@@ -82,8 +82,8 @@
           },
           {
             "name": "description",
-            "type": "string",
-            "description": "Override the preset description text."
+            "type": "React.ReactNode",
+            "description": "Override the preset description. Takes text or any node, e.g. two lines."
           },
           {
             "name": "buttonText",

@@ -18,7 +18,7 @@ export const Playground = {
     max: { control: 'number' },
     color: {
       control: 'select',
-      options: ['blue', 'red', 'orange', 'green', 'primary'],
+      options: ['blue', 'red', 'orange', 'green', 'primary', 'neutral'],
     },
     indeterminate: { control: 'boolean' },
   },
@@ -37,6 +37,7 @@ export const Color = {
       <ProgressBar.Root value={50} max={100} color='orange' />
       <ProgressBar.Root value={50} max={100} color='green' />
       <ProgressBar.Root value={50} max={100} color='primary' />
+      <ProgressBar.Root value={50} max={100} color='neutral' />
     </div>
   ),
 };

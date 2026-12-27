@@ -32,14 +32,16 @@ const SEGMENT_FILL = [
   'bg-chart-5',
 ];
 
-// White clears 3:1 on the first three steps only (2.13:1 on step 4, 1.49:1 on
-// step 5), so a featured value on the two palest blocks takes chart-1 instead.
+// Each step has its own label colour, so a project that builds the chart ramp
+// from its brand colour can change them together. By default white, which
+// clears 3:1 on the first three steps only (2.13:1 on step 4, 1.49:1 on step
+// 5), and chart-1 on the two palest.
 const SEGMENT_LABEL = [
   'text-static-white',
-  'text-static-white',
-  'text-static-white',
-  'text-chart-1',
-  'text-chart-1',
+  'text-chart-2-contrast',
+  'text-chart-3-contrast',
+  'text-chart-4-contrast',
+  'text-chart-5-contrast',
 ];
 
 // How many px a hovered block grows by.

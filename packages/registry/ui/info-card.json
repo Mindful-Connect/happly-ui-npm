@@ -40,9 +40,15 @@
       },
       {
         "title": "With Action",
-        "description": "Inline layout with a square action button. The action keeps a 1:1 aspect (min 70px) and stretches to match the row height.",
+        "description": "Inline layout with a square action button. The action is 70px wide and stretches to match the row height.",
         "code": "<InfoCard.Root className=\"flex-row flex-wrap items-stretch\">\n  <InfoCard.Item>\n    <InfoCard.Label>Submitted date</InfoCard.Label>\n    <InfoCard.Value>...</InfoCard.Value>\n  </InfoCard.Item>\n  <InfoCard.Item>\n    <InfoCard.Label>Created by</InfoCard.Label>\n    <InfoCard.Value>...</InfoCard.Value>\n  </InfoCard.Item>\n  <InfoCard.Action />\n</InfoCard.Root>",
         "stories": ["WithAction"]
+      },
+      {
+        "title": "Stacked with Action",
+        "description": "In a column the action is a 70px bar across the card.",
+        "code": "<InfoCard.Root>\n  <InfoCard.Item>...</InfoCard.Item>\n  <InfoCard.Item>...</InfoCard.Item>\n  <InfoCard.Action />\n</InfoCard.Root>",
+        "stories": ["StackedWithAction"]
       },
       {
         "title": "Action with Notification",
@@ -86,7 +92,7 @@
       },
       {
         "name": "InfoCard.Action",
-        "description": "An action button styled like an info card item. Renders a default RiArrowRightUpLine icon that can be overridden via children. Renders as an anchor tag when href is provided, otherwise a button. Keeps a square 1:1 shape automatically (min 70px), stretching to match the row height.",
+        "description": "An action button styled like an info card item. Renders a default RiArrowRightUpLine icon that can be overridden via children. Renders as an anchor tag when href is provided, otherwise a button. A 70px square beside the items, stretching to the row height, and a 70px bar across the card when the card is a column.",
         "props": [
           {
             "name": "href",

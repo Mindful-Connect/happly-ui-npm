@@ -34,6 +34,12 @@
             "type": "'verified' | 'pin' | 'favorite' | 'add' | 'remove' | 'notification' | 'online' | 'offline' | 'busy' | 'away' | 'company'",
             "default": "'online'",
             "description": "The type of status indicator to display."
+          },
+          {
+            "name": "aria-label",
+            "type": "string",
+            "default": "the status, e.g. 'Online'",
+            "description": "Replaces the built-in English status name, for i18n."
           }
         ]
       }

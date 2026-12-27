@@ -14,7 +14,14 @@ const BADGE_DOT_NAME = 'BadgeDot';
 
 export const badgeVariants = tv({
   slots: {
-    root: 'inline-flex items-center justify-center whitespace-nowrap rounded-full tabular-nums transition-[background-color,color,box-shadow] duration-150 ease-out',
+    // As wide as its text, up to the row it sits in. A longer name wraps and the
+    // badge grows, rather than running off a phone screen. `w-max shrink-0` keeps
+    // a short one on one line beside a long title or in a narrow table column.
+    // The corners are half the height of one line (see `size`), so one line is a
+    // pill and a wrapped name gets tighter corners, with its text at the start.
+    // No tabular figures: they turn a round “1” oval and widen the hyphen in
+    // “Wi-Fi”.
+    root: 'inline-flex w-max max-w-full shrink-0 items-center justify-center text-start transition-[background-color,color,box-shadow] duration-150 ease-out',
     icon: 'shrink-0',
     dot: [
       // base
@@ -27,12 +34,12 @@ export const badgeVariants = tv({
   variants: {
     size: {
       small: {
-        root: 'h-5 gap-0.5 px-2 text-subheading-2xs tracking-normal',
+        root: 'h-fit min-h-5 gap-0.5 rounded-10 px-2 py-0.5 text-subheading-2xs tracking-normal',
         icon: 'w-3 h-3',
         dot: 'w-4 h-4',
       },
       medium: {
-        root: 'h-6 gap-0.5 px-2 text-label-xs',
+        root: 'h-fit min-h-6 gap-0.5 rounded-xl px-2 py-0.5 text-label-xs',
         icon: 'w-4 h-4',
         dot: 'w-4 h-4',
       },
@@ -91,7 +98,7 @@ export const badgeVariants = tv({
     {
       variant: 'filled',
       color: 'orange',
-      class: { root: 'bg-orange-500 text-static-black' },
+      class: { root: 'bg-orange-500' },
     },
     {
       variant: 'filled',
@@ -102,7 +109,7 @@ export const badgeVariants = tv({
     {
       variant: 'filled',
       color: 'green',
-      class: { root: 'bg-green-500 text-static-black' },
+      class: { root: 'bg-green-500' },
     },
     {
       variant: 'filled',
@@ -310,14 +317,14 @@ export const badgeVariants = tv({
       size: 'small',
       square: true,
       class: {
-        root: 'min-w-[1.25rem] px-1.5 py-0.5',
+        root: 'h-5 min-h-0 min-w-[1.25rem] whitespace-nowrap px-1.5 py-0.5',
       },
     },
     {
       size: 'medium',
       square: true,
       class: {
-        root: 'min-w-[1.5rem] px-2 py-1',
+        root: 'h-6 min-h-0 min-w-[1.5rem] whitespace-nowrap px-2 py-1',
       },
     },
     //#endregion

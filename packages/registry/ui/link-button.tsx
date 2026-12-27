@@ -21,8 +21,8 @@ export const linkButtonVariants = tv({
       'hover:decoration-current',
       // focus
       'focus-visible:underline focus-visible:decoration-current focus-visible:shadow-button-important-focus',
-      // disabled
-      'disabled:pointer-events-none disabled:text-text-disabled-300 disabled:no-underline',
+      // disabled: no `pointer-events-none`, which would hide the cursor
+      'disabled:cursor-not-allowed disabled:text-text-disabled-300 disabled:no-underline',
     ],
     icon: 'shrink-0',
   },

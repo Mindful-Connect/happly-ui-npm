@@ -95,3 +95,19 @@ export const Composed = {
     </Section.Composed>
   ),
 };
+
+export const Stacked = {
+  render: () => (
+    <div data-stacked-sections className='max-w-[560px]'>
+      <Section.Composed
+        className='w-full'
+        title='Enter your business details'
+        description='Share the key details about your business so buyers can understand the opportunity.'
+      >
+        <div className='border-stroke-soft-200 bg-bg-white-0 text-paragraph-sm text-text-soft-400 shadow-regular-xs h-10 rounded-[10px] border px-3 py-2.5'>
+          E.g., Prairie Coffee Co.
+        </div>
+      </Section.Composed>
+    </div>
+  ),
+};

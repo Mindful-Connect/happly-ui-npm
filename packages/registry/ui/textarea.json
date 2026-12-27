@@ -99,7 +99,7 @@
           {
             "name": "max",
             "type": "number",
-            "description": "Maximum character count. Turns red when exceeded."
+            "description": "Maximum character count. Turns red when exceeded. Without it (or with 0) no counter shows."
           }
         ]
       }

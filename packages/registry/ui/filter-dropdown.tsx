@@ -11,6 +11,7 @@ import * as Divider from '@/components/ui/divider';
 import * as Input from '@/components/ui/input';
 import * as LinkButton from '@/components/ui/link-button';
 import * as Loader from '@/components/ui/loader';
+import * as Radio from '@/components/ui/radio';
 import { cn } from '@/lib/happly-ui-utils';
 import type { PolymorphicComponentProps } from '@/lib/polymorphic';
 
@@ -62,6 +63,8 @@ const FilterDropdownContent = React.forwardRef<
         className={cn(
           // base
           'bg-bg-white-0 shadow-regular-md ring-stroke-soft-200 z-50 w-[314px] overflow-hidden rounded-2xl ring-1 ring-inset',
+          // stays off the edges of a 320px screen
+          'max-w-[var(--radix-popover-content-available-width)]',
           'flex flex-col',
           // animation
           'data-[state=open]:animate-in data-[state=closed]:animate-out',
@@ -194,7 +197,7 @@ FilterDropdownSelectAll.displayName = 'FilterDropdownSelectAll';
 // ─── Group ─────────────────────────────────────────────────
 
 type FilterDropdownGroupProps = React.HTMLAttributes<HTMLDivElement> & {
-  maxHeight?: number;
+  maxHeight?: number | string;
   onScrollEnd?: () => void;
   isLoadingMore?: boolean;
 };
@@ -257,6 +260,13 @@ FilterDropdownGroup.displayName = 'FilterDropdownGroup';
 
 // ─── Item ──────────────────────────────────────────────────
 
+const itemClassName = cn(
+  'flex w-full cursor-pointer items-center gap-2 rounded-lg p-2 text-start',
+  'transition-[background-color] duration-150 ease-out',
+  'hover:bg-bg-weak-50',
+  'aria-disabled:pointer-events-none aria-disabled:opacity-50'
+);
+
 type FilterDropdownItemProps = React.HTMLAttributes<HTMLLabelElement> & {
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
@@ -274,13 +284,7 @@ const FilterDropdownItem = React.forwardRef<
     <label
       ref={forwardedRef}
       aria-disabled={disabled || undefined}
-      className={cn(
-        'flex w-full cursor-pointer items-center gap-2 rounded-lg p-2 text-start',
-        'transition-[background-color] duration-150 ease-out',
-        'hover:bg-bg-weak-50',
-        'aria-disabled:pointer-events-none aria-disabled:opacity-50',
-        className
-      )}
+      className={cn(itemClassName, className)}
       {...rest}
     >
       <Checkbox.Root
@@ -295,6 +299,30 @@ const FilterDropdownItem = React.forwardRef<
   )
 );
 FilterDropdownItem.displayName = 'FilterDropdownItem';
+
+// ─── RadioItem ─────────────────────────────────────────────
+
+type FilterDropdownRadioItemProps = React.HTMLAttributes<HTMLLabelElement> & {
+  value: string;
+};
+
+/** An option of a `single` filter. Goes inside a `Radio.Group`. */
+function FilterDropdownRadioItem({
+  className,
+  children,
+  value,
+  ...rest
+}: FilterDropdownRadioItemProps) {
+  return (
+    <label className={cn(itemClassName, className)} {...rest}>
+      <Radio.Item value={value} />
+      <span className='text-paragraph-sm text-text-strong-950 flex min-w-0 flex-1 items-center gap-2'>
+        {children}
+      </span>
+    </label>
+  );
+}
+FilterDropdownRadioItem.displayName = 'FilterDropdownRadioItem';
 
 // ─── CategoryItem ──────────────────────────────────────────
 
@@ -453,6 +481,8 @@ type FilterConfig = {
   label: string;
   /** Icon shown in the category menu */
   icon?: React.ElementType;
+  /** One option at a time: radio buttons, and no "Select all". */
+  single?: boolean;
   /** Enable search input for this filter */
   searchable?: boolean;
   /** Search placeholder text */
@@ -503,6 +533,10 @@ type FilterDropdownComposedProps = {
   applyLabel?: string;
   /** Label for the reset control. */
   resetLabel?: string;
+  /** Label for the control that goes back to the categories. */
+  backLabel?: string;
+  /** Label for the option that ticks everything. */
+  selectAllLabel?: string;
   /**
    * Accessible name of the panel. A Radix popover is announced as a dialog,
    * and without a name it was an unnamed one (HW-756 U39).
@@ -582,6 +616,8 @@ function FilterDropdownComposed({
   contentClassName,
   applyLabel,
   resetLabel,
+  backLabel,
+  selectAllLabel,
   contentLabel,
   resetApplies = false,
   open: openProp,
@@ -934,6 +970,7 @@ function FilterDropdownComposed({
                   : reset(activeFilter.key)
               }
               resetLabel={resetLabel}
+              backLabel={backLabel}
             />
             {activeFilter.searchable && (
               <FilterDropdownSearch
@@ -951,10 +988,11 @@ function FilterDropdownComposed({
                 }}
               />
             )}
-            {!activeRemoteState?.isLoading && (
+            {!activeFilter.single && !activeRemoteState?.isLoading && (
               <FilterDropdownSelectAll
                 checked={getAllChecked(activeFilter)}
                 onCheckedChange={() => selectAll(activeFilter)}
+                label={selectAllLabel}
               />
             )}
             <FilterDropdownGroup
@@ -962,6 +1000,14 @@ function FilterDropdownComposed({
                 shouldLoadMore ? () => handleLoadMore(activeFilter) : undefined
               }
               isLoadingMore={activeRemoteState?.isLoadingMore}
+              // Radio buttons are a short, fixed list: room for eight, or for
+              // what the screen has left beside the header and Apply. The
+              // minimum makes the panel flip when there is hardly any left.
+              maxHeight={
+                activeFilter.single
+                  ? 'clamp(10rem, var(--radix-popover-content-available-height) - 7.5rem, 20rem)'
+                  : undefined
+              }
             >
               {activeRemoteState?.isLoading ? (
                 <div className='flex items-center justify-center py-4'>
@@ -984,6 +1030,24 @@ function FilterDropdownComposed({
                     </LinkButton.Root>
                   )}
                 </div>
+              ) : activeFilter.single ? (
+                <Radio.Group
+                  className='flex flex-col gap-1'
+                  aria-label={activeFilter.label}
+                  value={selected[activeFilter.key]?.[0] ?? ''}
+                  onValueChange={(value) =>
+                    onSelectedChange(activeFilter.key, [value])
+                  }
+                >
+                  {activeOptions.map((option) => (
+                    <FilterDropdownRadioItem
+                      key={option.value}
+                      value={option.value}
+                    >
+                      {option.label}
+                    </FilterDropdownRadioItem>
+                  ))}
+                </Radio.Group>
               ) : (
                 activeOptions.map((option) => (
                   <FilterDropdownItem
@@ -1038,6 +1102,7 @@ export {
   FilterDropdownSelectAll as SelectAll,
   FilterDropdownGroup as Group,
   FilterDropdownItem as Item,
+  FilterDropdownRadioItem as RadioItem,
   FilterDropdownItemIcon as ItemIcon,
   FilterDropdownCategoryItem as CategoryItem,
   FilterDropdownCategoryList as CategoryList,

@@ -38,6 +38,15 @@ export interface SocialsInputLabels {
   errorUrl: string;
   errorCalendarUrl: string;
   errorZoomUrl: string;
+  /** Search with no result. */
+  noMatch: (query: string) => string;
+  /** Nothing left to pick. */
+  allAdded: string;
+  /** Names of the icon buttons and the link field, for screen readers. */
+  removeLink: (platform: string) => string;
+  linkField: (platform: string) => string;
+  saveLink: (platform: string) => string;
+  cancelLink: (platform: string) => string;
 }
 
 export interface SocialsInputProps {
@@ -108,11 +117,7 @@ export const SOCIAL_CONFIGS: Record<SocialKey, SocialConfig> = {
     domains: ['/linkedin.com', '.linkedin.com'],
     extractHandle: (url) => {
       const match = url.match(/linkedin\.com\/in\/([^/?#]+)/);
-      if (!match) return url;
-      return match[1]
-        .split('-')
-        .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
-        .join(' ');
+      return match ? match[1] : url;
     },
     generateUrl: (text) => {
       const username = text.startsWith('@') ? text.substring(1) : text;
@@ -127,11 +132,7 @@ export const SOCIAL_CONFIGS: Record<SocialKey, SocialConfig> = {
     domains: ['/facebook.com', '.facebook.com'],
     extractHandle: (url) => {
       const match = url.match(/facebook\.com\/([^/?#]+)/);
-      if (!match) return url;
-      return match[1]
-        .split('.')
-        .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
-        .join(' ');
+      return match ? match[1] : url;
     },
     generateUrl: (text) => {
       const username = text.startsWith('@') ? text.substring(1) : text;
@@ -222,6 +223,13 @@ const DEFAULT_LABELS: SocialsInputLabels = {
   errorUrl: 'Enter the full profile link for this platform',
   errorCalendarUrl: 'Enter the full calendar link, like calendly.com/you',
   errorZoomUrl: 'Enter the full Zoom link, like zoom.us/j/1234567890',
+  noMatch: (query) =>
+    `No platform matches “${query}”. Clear the search to see the rest.`,
+  allAdded: 'Every platform has been added.',
+  removeLink: (platform) => `Remove ${platform}`,
+  linkField: (platform) => `${platform} link`,
+  saveLink: (platform) => `Save ${platform} link`,
+  cancelLink: (platform) => `Cancel ${platform} link`,
 };
 
 // ─── Validation ──────────────────────────────────────────────────────
@@ -241,16 +249,14 @@ function getErrorMessage(key: SocialKey, labels: SocialsInputLabels) {
 
 // ─── Picker Items ────────────────────────────────────────────────────
 
-function SocialPickerItems() {
+function SocialPickerItems({ labels }: { labels: SocialsInputLabels }) {
   const ctx = ComboBox.useComboBoxContext();
 
   if (ctx.filteredOptions.length === 0) {
     const query = ctx.search.trim();
     return (
       <ComboBox.Empty>
-        {query
-          ? `No platform matches “${query}”. Clear the search to see the rest.`
-          : 'Every platform has been added.'}
+        {query ? labels.noMatch(query) : labels.allAdded}
       </ComboBox.Empty>
     );
   }
@@ -523,7 +529,7 @@ export default function SocialsInput({
           placeholder={labels.placeholder}
         />
         <ComboBox.Content>
-          <SocialPickerItems />
+          <SocialPickerItems labels={labels} />
         </ComboBox.Content>
       </ComboBox.Root>
 
@@ -540,7 +546,7 @@ export default function SocialsInput({
                 {!readOnly && (
                   <Tag.DismissButton
                     onClick={() => handleRemoveSocial(key)}
-                    aria-label={`Remove ${config.label}`}
+                    aria-label={labels.removeLink(config.label)}
                   />
                 )}
               </Tag.Root>
@@ -567,7 +573,9 @@ export default function SocialsInput({
                   autoComplete='off'
                   autoCapitalize='none'
                   inputMode='url'
-                  aria-label={`${SOCIAL_CONFIGS[editingKey].label} link`}
+                  aria-label={labels.linkField(
+                    SOCIAL_CONFIGS[editingKey].label
+                  )}
                   aria-invalid={!!errors[`${name}.${editingKey}`] || undefined}
                   aria-describedby={
                     errors[`${name}.${editingKey}`] ? errorId : undefined
@@ -581,7 +589,7 @@ export default function SocialsInput({
                   type='button'
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={handleConfirmEdit}
-                  aria-label={`Save ${SOCIAL_CONFIGS[editingKey].label} link`}
+                  aria-label={labels.saveLink(SOCIAL_CONFIGS[editingKey].label)}
                   className='text-text-sub-600 hover:text-success-base focus-visible:shadow-button-important-focus relative flex size-5 shrink-0 items-center justify-center rounded-md transition-[color,box-shadow] duration-150 ease-out after:absolute after:top-1/2 after:left-1/2 after:size-6 after:-translate-x-1/2 after:-translate-y-1/2 focus-visible:outline-none'
                 >
                   <RiCheckLine aria-hidden='true' className='h-5 w-5' />
@@ -595,7 +603,7 @@ export default function SocialsInput({
               size='medium'
               onMouseDown={(e) => e.preventDefault()}
               onClick={handleCancelEdit}
-              aria-label={`Cancel ${SOCIAL_CONFIGS[editingKey].label} link`}
+              aria-label={labels.cancelLink(SOCIAL_CONFIGS[editingKey].label)}
               className='w-10 shrink-0 px-0'
             >
               <Button.Icon as={RiCloseLine} />
