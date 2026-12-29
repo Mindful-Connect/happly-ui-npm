@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useReducedMotion } from 'framer-motion';
 import { Line, LineChart, ResponsiveContainer, YAxis } from 'recharts';
 
 import * as WidgetCard from '@/components/ui/widget-card';
@@ -42,6 +43,67 @@ type SparkStatProps = Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> & {
   points: number[];
 };
 
+/** How many digits roll past before the right one. */
+const TURNS = 5;
+const ROLL = 700;
+/** Each digit starts this long after the one before it. */
+const BEAT = 30;
+
+/** A figure whose digits roll into place when it appears. */
+function RollingNumber({ value }: { value: number }) {
+  const text = value.toLocaleString();
+  const reducedMotion = useReducedMotion();
+  const [rolled, setRolled] = React.useState(false);
+
+  // Once in place it is plain text again, to select, copy and read.
+  React.useEffect(() => {
+    const done = ROLL + text.length * BEAT;
+    const timer = setTimeout(() => setRolled(true), done);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (rolled || reducedMotion) return text;
+
+  return (
+    <>
+      <span className='sr-only'>{text}</span>
+      <span
+        aria-hidden
+        className='inline-block overflow-hidden [mask-image:linear-gradient(transparent,#000_15%,#000_85%,transparent)] align-bottom select-none'
+      >
+        {Array.from(text).map((char, index) => (
+          <Digit key={text.length - index} char={char} place={index} />
+        ))}
+      </span>
+    </>
+  );
+}
+
+function Digit({ char, place }: { char: string; place: number }) {
+  const digit = Number(char);
+  if (!/\d/.test(char) || digit === 0) return char;
+  const turns = Math.min(digit, TURNS);
+  return (
+    <span
+      className='relative inline-block animate-[roll-in_700ms_cubic-bezier(0.16,1,0.3,1)_backwards]'
+      style={
+        {
+          '--roll-from': `${turns * 100}%`,
+          animationDelay: `${place * BEAT}ms`,
+        } as React.CSSProperties
+      }
+    >
+      <span className='absolute inset-x-0 bottom-full flex flex-col'>
+        {Array.from({ length: turns }, (_, i) => (
+          <span key={i}>{digit - turns + i}</span>
+        ))}
+      </span>
+      {char}
+    </span>
+  );
+}
+
 /** A KPI card: the figure, its change as a pill, and a sparkline. */
 function SparkStat({
   title,
@@ -61,7 +123,15 @@ function SparkStat({
         : 'down';
   const displayedTrend = roundedDelta === 0 ? 'flat' : (trend ?? deltaTrend);
   const tone = TONE[displayedTrend];
-  const data = points.map((v, i) => ({ i, v }));
+  // The line is drawn from its first day. Kept between renders: a new array
+  // would draw it again.
+  const reducedMotion = useReducedMotion();
+  const shape = points.join();
+  const data = React.useMemo(
+    () => points.map((v, i) => ({ i, v })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [shape]
+  );
 
   return (
     <WidgetCard.Root className={cn('h-24 gap-1', className)} {...rest}>
@@ -73,7 +143,7 @@ function SparkStat({
       <WidgetCard.Content className='flex items-center justify-between gap-4'>
         <div className='flex shrink-0 items-center gap-2'>
           <span className='text-title-h5 text-text-strong-950 tabular-nums'>
-            {value.toLocaleString()}
+            <RollingNumber value={value} />
           </span>
           {roundedDelta == null ? null : (
             <span
@@ -101,7 +171,9 @@ function SparkStat({
                 stroke={tone.line}
                 strokeWidth={2}
                 dot={false}
-                isAnimationActive={false}
+                isAnimationActive={!reducedMotion}
+                animationDuration={700}
+                animationEasing='ease-out'
               />
             </LineChart>
           </ResponsiveContainer>

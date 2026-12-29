@@ -136,6 +136,8 @@ function SectionToggleContent({
     <AnimatePresence initial={false}>
       {open && (
         <motion.div
+          // A mark for an app that moves its pages; it does nothing on its own.
+          data-motion-glides
           initial={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
           animate={
             reduceMotion ? { opacity: 1 } : { height: 'auto', opacity: 1 }

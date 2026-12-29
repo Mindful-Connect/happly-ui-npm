@@ -1145,6 +1145,45 @@
   }
 }
 
+/* A button that starts working: its label leaves upwards, the spinner and the
+   word follow from below. */
+@keyframes btn-label-out {
+  from {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-70%);
+    filter: blur(2px);
+  }
+}
+
+@keyframes btn-busy-in {
+  from {
+    opacity: 0;
+    transform: translateY(70%);
+    filter: blur(2px);
+  }
+}
+
+/* A digit that rolls up from the ones before it. */
+@keyframes roll-in {
+  from {
+    transform: translateY(var(--roll-from));
+  }
+}
+
+/* A message that takes its place under a field. */
+@keyframes message-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* The three below are for buttons installed before the loading label changed. */
 @keyframes btn-letter-out {
   0% {
     transform: translateY(0);

@@ -81,7 +81,7 @@
       },
       {
         "title": "Loading",
-        "description": "Use the loading prop to trigger an animated transition. The original text wave-blurs out letter by letter, then a spinner and \"Loading...\" wave-blurs in with a continuous typewriter dot effect.",
+        "description": "Use the loading prop to trigger an animated transition. The label leaves upwards and a spinner with \"Loading...\" follows from below, all within a quarter of a second; the three dots keep typing. The button is never narrower than its label.",
         "code": "<Button.Root loading>Get Started</Button.Root>",
         "stories": ["Loading"]
       },
@@ -137,7 +137,7 @@
             "name": "loading",
             "type": "boolean",
             "default": "false",
-            "description": "Triggers an animated loading transition with a wave text effect, spinner, and typewriter dots. Also sets aria-busy and aria-disabled, and blocks clicks and keyboard activation while it is on."
+            "description": "Swaps the label for a spinner and the loading text, with typewriter dots. An icon-only button shows just the spinner. Also sets aria-busy and aria-disabled, and blocks clicks and keyboard activation while it is on."
           },
           {
             "name": "loadingText",

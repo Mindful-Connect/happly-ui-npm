@@ -39,6 +39,7 @@
       "@/lib/toast-scenes": ["../packages/registry/lib/toast-scenes"],
       "@/lib/toast-store": ["../packages/registry/lib/toast-store"],
       "@/lib/h-mark-art": ["../packages/registry/lib/h-mark-art"],
+      "@/lib/tab-pill": ["../packages/registry/lib/tab-pill"],
       "@/hooks/*": ["../packages/registry/hooks/*"],
       "@/*": ["./src/*"]
     }

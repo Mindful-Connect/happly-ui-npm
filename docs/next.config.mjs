@@ -49,6 +49,7 @@ const nextConfig = {
       '@/lib/h-mark-art': path.resolve(registryLib, 'h-mark-art'),
       '@/lib/toast-scenes': path.resolve(registryLib, 'toast-scenes'),
       '@/lib/toast-store': path.resolve(registryLib, 'toast-store'),
+      '@/lib/tab-pill': path.resolve(registryLib, 'tab-pill'),
       // Point @/hooks to registry hooks source
       '@/hooks': registryHooks,
       // Fix for headlessui 1.7.19 import error: transition/transition.js -> transitions/transition.js
