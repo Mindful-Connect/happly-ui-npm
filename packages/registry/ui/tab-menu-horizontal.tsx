@@ -5,6 +5,8 @@ import * as React from 'react';
 import { useRovingTablist } from '@/hooks/use-roving-tablist';
 import type { PolymorphicComponentProps } from '@/lib/polymorphic';
 import { recursiveCloneChildren } from '@/lib/recursive-clone-children';
+import { cn } from '@/lib/happly-ui-utils';
+import { tabPill } from '@/lib/tab-pill';
 import { tv, type VariantProps } from '@/lib/tv';
 import * as Badge from '@/components/ui/badge';
 
@@ -33,9 +35,16 @@ const maskCompositeStyle = {
   WebkitMaskComposite: 'source-in',
 } as React.CSSProperties;
 
+// While the pill is on its way, the tabs under it look at rest.
+const UNTIL_PILL_ARRIVES = [
+  '[[data-travel]>&]:transition-none',
+  '[[data-travel]>&]:border-stroke-soft-200 [[data-travel]>&]:bg-bg-white-0',
+  '[[data-travel]>&]:text-text-sub-600 [[data-travel]>&]:shadow-regular-xs',
+];
+
 export const tabMenuHorizontalVariants = tv({
   slots: {
-    root: '-m-1 flex items-center gap-2 overflow-x-auto p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+    root: 'relative -m-1 flex items-center gap-2 overflow-x-auto p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
     item: [
       'flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-4 py-2 text-label-sm',
       'transition-colors duration-150 ease-out',
@@ -56,8 +65,11 @@ export const tabMenuHorizontalVariants = tv({
       small: { item: 'h-9' },
     },
     selected: {
-      true: {},
-      false: {},
+      true: { item: UNTIL_PILL_ARRIVES },
+      false: {
+        // Pressed, it is also hovered: no edge around the pill that comes.
+        item: '[[data-travel]>&]:!border-stroke-soft-200 [[data-travel]>&]:transition-none',
+      },
     },
   },
   compoundVariants: [
@@ -111,6 +123,80 @@ type TabMenuHorizontalSharedProps = {
   variant?: VariantProps<typeof tabMenuHorizontalVariants>['variant'];
 };
 
+/** The tabs of a row, also those inside a fragment. */
+function rowTabs(children: React.ReactNode): React.ReactNode[] {
+  return React.Children.toArray(children).flatMap((child) => {
+    if (!React.isValidElement<React.PropsWithChildren>(child)) return [child];
+    if (child.type !== React.Fragment) return [child];
+    return rowTabs(child.props.children).map((tab) =>
+      React.isValidElement(tab)
+        ? React.cloneElement(tab, { key: `${child.key}${tab.key}` })
+        : tab
+    );
+  });
+}
+
+const isTab = (
+  child: React.ReactNode
+): child is React.ReactElement<TabMenuHorizontalItemProps> =>
+  React.isValidElement(child) && child.type === TabMenuHorizontalItem;
+
+/**
+ * The dark pill of a tab row. The row is drawn twice: as it is, and on top as
+ * if every tab were selected, clipped to the current one. Moving the clip
+ * moves the pill, and each letter changes colour exactly at its edge.
+ *
+ * The colour lies under the whole copy, not under each tab, so the pill stays
+ * in one piece on its way over the gap between two tabs.
+ */
+function TabPill({
+  selected,
+  className,
+  children,
+}: {
+  /** Changes when another tab is selected. */
+  selected: string;
+  /** The row's own layout classes, so that both copies wrap alike. */
+  className?: string;
+  children: React.ReactNode;
+}) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const pill = React.useRef<ReturnType<typeof tabPill> | null>(null);
+  const tabs = React.Children.toArray(children)
+    .map((tab) => (React.isValidElement(tab) ? tab.key : ''))
+    .join();
+
+  React.useLayoutEffect(() => {
+    const cover = ref.current;
+    const row = cover?.parentElement;
+    if (!cover || !row) return;
+    const own = tabPill(row, cover);
+    pill.current = own;
+    return () => own.stop();
+  }, [tabs]);
+
+  React.useLayoutEffect(() => pill.current?.follow(), [selected]);
+
+  return (
+    <div
+      ref={ref}
+      aria-hidden
+      data-motion-off=''
+      className={cn(
+        // `!absolute`: a row's `*:relative` for its tabs also reaches the pill,
+        // which would then take up room in the row.
+        'pointer-events-none !absolute start-0 top-0 flex h-full items-center gap-2 p-1 opacity-0 [&_*]:pointer-events-none',
+        className,
+        // The clip counts from the row's full width, and the row's own margin
+        // and offset have already moved the row.
+        '!start-0 !top-0 !m-0 max-w-none !border-0'
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
 type TabMenuHorizontalRootProps = Pick<
   VariantProps<typeof tabMenuHorizontalVariants>,
   'variant'
@@ -161,6 +247,37 @@ function TabMenuHorizontalRoot({
 
   const maskImage = buildMaskImage(canScrollLeft, canScrollRight);
 
+  // The same row once more with every tab selected, for the pill to uncover.
+  // A row that holds anything but tabs changes without the pill.
+  const inRow = rowTabs(children);
+  const tabs = inRow.every(isTab) ? inRow : [];
+  const selectedTab = tabs.find((tab) => tab.props.selected);
+  const pill = selectedTab?.key != null && (
+    <TabPill
+      selected={String(selectedTab.key)}
+      className={cn(
+        className,
+        variant === 'primary' ? 'bg-primary-base' : 'bg-bg-strong-950'
+      )}
+    >
+      {tabs.map((tab) =>
+        React.cloneElement(tab, {
+          variant,
+          selected: true,
+          className: cn(tab.props.className, 'bg-transparent'),
+          role: 'presentation',
+          tabIndex: -1,
+          id: undefined,
+          'aria-selected': undefined,
+          'aria-controls': undefined,
+          onClick: undefined,
+          // The row's own tab keeps the ref.
+          ref: null,
+        } as Partial<TabMenuHorizontalItemProps>)
+      )}
+    </TabPill>
+  );
+
   return (
     <div
       ref={scrollRef}
@@ -179,6 +296,7 @@ function TabMenuHorizontalRoot({
       {...rest}
     >
       {extendedChildren}
+      {pill}
     </div>
   );
 }
