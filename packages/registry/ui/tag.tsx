@@ -15,8 +15,12 @@ const TAG_DISMISS_ICON_NAME = 'TagDismissIcon';
 
 export const tagVariants = tv({
   slots: {
+    // As wide as its text, up to the row it sits in, like Badge. A longer name
+    // wraps and the tag grows, so its dismiss button stays in reach on a phone.
+    // `w-max shrink-0` keeps a short one on one line beside other content, and
+    // `overflow-wrap:anywhere` breaks a long handle or address.
     root: [
-      'group/tag inline-flex h-6 items-center gap-2 whitespace-nowrap px-2 text-label-xs text-text-sub-600',
+      'group/tag inline-flex h-fit min-h-6 w-max max-w-full shrink-0 items-center gap-2 px-2 py-1 text-start text-label-xs text-text-sub-600 [overflow-wrap:anywhere]',
       'transition-[background-color,color,box-shadow] duration-150 ease-out',
       'ring-1 ring-inset',
     ],
@@ -65,8 +69,9 @@ export const tagVariants = tv({
       },
     },
     rounded: {
+      // Half the height of one line: a pill, and tighter corners when wrapped.
       true: {
-        root: 'rounded-full',
+        root: 'rounded-xl',
       },
       false: {
         root: 'rounded-lg',

@@ -68,6 +68,14 @@ function AnimatedTag({
     };
 
     if (el) {
+      // The tag fits its row, so without its own width it would wrap while the
+      // wrapper collapses around it.
+      const tag = el.firstElementChild;
+      if (tag instanceof HTMLElement) {
+        tag.style.width = `${tag.getBoundingClientRect().width}px`;
+        tag.style.maxWidth = 'none';
+      }
+
       // Lock current width so collapse animates from a fixed value
       el.style.width = `${el.offsetWidth}px`;
 
