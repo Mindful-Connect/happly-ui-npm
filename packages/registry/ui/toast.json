@@ -83,6 +83,11 @@
             "description": "Room beside it."
           },
           {
+            "name": "slot",
+            "type": "HTMLElement | null",
+            "description": "An element of the page to stand in, for a small panel where every button counts. The messages are as wide as it, on its bottom edge, and it gets the height they need."
+          },
+          {
             "name": "brandColor",
             "type": "string",
             "default": "the primary colour",

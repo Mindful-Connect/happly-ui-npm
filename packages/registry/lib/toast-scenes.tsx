@@ -406,7 +406,7 @@ export function ToastScene({
           fill='none'
           {...ink}
           strokeWidth={bold * 1.15}
-          initial={false}
+          initial={from({ y: 0 })}
           animate={calm ? { y: 0 } : { y: [0, -3, 0, -1.5, 0] }}
           transition={go(0.05, 0.42)}
         />
@@ -440,7 +440,7 @@ export function ToastScene({
     // the card goes in and comes back out
     card: () => (
       <motion.g
-        initial={false}
+        initial={from({ y: 6 })}
         animate={calm ? { y: 0 } : { y: [6, -4, 0] }}
         transition={go(0, 0.42)}
       >
@@ -490,7 +490,7 @@ export function ToastScene({
       <>
         <motion.g
           style={mid}
-          initial={false}
+          initial={from({ scale: 1 })}
           animate={calm ? { scale: 1 } : { scale: [1, 0.86, 1] }}
           transition={go(0, 0.4)}
         >

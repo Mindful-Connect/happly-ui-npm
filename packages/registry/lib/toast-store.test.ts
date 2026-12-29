@@ -38,6 +38,38 @@ describe('adding', () => {
     expect(arrangeToasts(up()).pile).toHaveLength(1);
   });
 
+  test('two pieces of work with the same words both stay', () => {
+    const [one, two] = [
+      toast.loading('Uploading…'),
+      toast.loading('Uploading…'),
+    ];
+    expect(one).not.toBe(two);
+    expect(up()).toHaveLength(2);
+  });
+  test('a card that gets another message comes to the front', () => {
+    const undo = { label: 'Undo', onUndo: () => {}, doneTitle: 'Back' };
+    toast.success('A gone', { group: 'g', undo });
+    toast.success('Copied');
+    toast.success('B gone', { group: 'g', undo });
+    expect(arrangeToasts(up()).pile.map((c) => c.list.length)).toEqual([1, 2]);
+    toast.success('One');
+    toast.success('Two');
+    expect(titles()).toEqual(['A gone', 'B gone', 'One', 'Two']);
+  });
+  test('good news does not come back up when a problem is closed', () => {
+    toast.error('No');
+    toast.success('One');
+    const work = toast.loading('Working');
+    toast.success('Two');
+    toast.update(work, { status: 'error', title: 'Failed' });
+    expect(titles()).toEqual(['No', 'Failed', 'Two']);
+  });
+  test('covered work comes to the front to say it is done', () => {
+    const work = toast.loading('Working');
+    ['One', 'Two', 'Three'].forEach((title) => toast.success(title));
+    toast.update(work, { status: 'success', title: 'Done' });
+    expect(titles()).toEqual(['Two', 'Three', 'Done']);
+  });
   test('good news that does not fit is dropped and says it closed', () => {
     const onClose = mock();
     toast.success('1', { onClose });
@@ -142,6 +174,18 @@ describe('work', () => {
     await wait(5);
     expect(up()).toHaveLength(0);
   });
+  test('words that throw after a problem do not leave it working', async () => {
+    const work = toast.promise(() => Promise.reject(new Error('no')), {
+      loading: { title: 'Saving…' },
+      success: { title: 'Saved' },
+      error: () => {
+        throw new TypeError('words');
+      },
+      after: 0,
+    });
+    expect(await work.catch((e: unknown) => String(e))).toContain('words');
+    expect(up()).toHaveLength(0);
+  });
   test('it can end without a word', async () => {
     await toast.promise(async () => {}, { ...words, success: null });
     expect(up()).toHaveLength(0);
@@ -212,6 +256,12 @@ describe('undo', () => {
     await wait(5);
     expect(titles()).toEqual(['Back']);
     expect(good).toHaveBeenCalledTimes(1);
+  });
+  test('what is back leaves by itself, also when it waited to be closed', async () => {
+    toast.success('Gone', { keep: true, undo: undo(() => {}) });
+    await undoToasts(up());
+    expect(titles()).toEqual(['Back']);
+    expect(stayFor(up()[0]!)).toBe(5000);
   });
   test('runs once, however often it is pressed', async () => {
     const back = mock(() => wait(80));

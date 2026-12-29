@@ -112,10 +112,25 @@ export function visibleRect(
 ): ToastRect | undefined {
   if (!element?.isConnected) return undefined;
   const r = element.getBoundingClientRect();
-  const x = Math.max(r.left, 0);
-  const y = Math.max(r.top, 0);
-  const w = Math.min(r.right, window.innerWidth) - x;
-  const h = Math.min(r.bottom, window.innerHeight) - y;
+  let [left, top] = [Math.max(r.left, 0), Math.max(r.top, 0)];
+  let right = Math.min(r.right, window.innerWidth);
+  let bottom = Math.min(r.bottom, window.innerHeight);
+  // Scrolled out of a list or a row of cards is out of view as well.
+  for (
+    let box = element.parentElement;
+    box && box !== document.body;
+    box = box.parentElement
+  ) {
+    const { overflowX, overflowY } = getComputedStyle(box);
+    const clips = (overflow: string) => !!overflow && overflow !== 'visible';
+    if (!clips(overflowX) && !clips(overflowY)) continue;
+    const b = box.getBoundingClientRect();
+    if (clips(overflowX))
+      [left, right] = [Math.max(left, b.left), Math.min(right, b.right)];
+    if (clips(overflowY))
+      [top, bottom] = [Math.max(top, b.top), Math.min(bottom, b.bottom)];
+  }
+  const [x, y, w, h] = [left, top, right - left, bottom - top];
   return w > 0 && h > 0 && w * h > (r.width * r.height) / 3
     ? [x, y, w, h]
     : undefined;
@@ -188,6 +203,21 @@ export const toastStore = {
 };
 
 const find = (id: string) => messages.find((m) => m.id === id);
+/** The messages that have a place, now or once a card before them closes. */
+function withRoom(next: ToastMessage[]) {
+  // Good news that no longer fits goes for good. Hidden, it would come back
+  // up after the newer ones have left. Running work is only covered.
+  const { stuck, pile } = arrangeToasts(next);
+  const shown = new Set([...stuck, ...pile].flatMap((c) => c.list));
+  return next.filter(
+    (m) => shown.has(m) || waitsForClose(m) || m.status === 'loading'
+  );
+}
+/** The card with something new on it comes to the front of the pile. */
+const toFront = (list: ToastMessage[], card: string) => [
+  ...list.filter((m) => m.card !== card),
+  ...list.filter((m) => m.card === card),
+];
 /** The same words about the same thing are the same message. */
 const isSame = (m: ToastMessage, o: ToastOptions, status: ToastStatus) =>
   !m.leaving &&
@@ -198,9 +228,10 @@ const isSame = (m: ToastMessage, o: ToastOptions, status: ToastStatus) =>
 
 function add(options: ToastOptions): string {
   const { from, status = 'success', id: wanted, ...rest } = options;
+  // Two pieces of work are two messages, also when both say "Uploading…".
   const same = wanted
     ? find(wanted)
-    : options.undo
+    : options.undo || status === 'loading'
       ? undefined
       : messages.find((m) => isSame(m, options, status));
   const id = same?.id ?? wanted ?? `toast-${++count}`;
@@ -219,20 +250,10 @@ function add(options: ToastOptions): string {
     fromRect: same ? undefined : visibleRect(from),
     bump: same ? same.bump + (isSame(same, options, status) ? 1 : 0) : 0,
   };
-  if (same) {
-    set(messages.map((m) => (m === same ? message : m)));
-    return id;
-  }
-  const next = [...messages, message];
-  // Good news that no longer fits goes for good. Hidden, it would come back
-  // up after the newer ones have left. Running work is only covered.
-  const { stuck, pile } = arrangeToasts(next);
-  const shown = new Set([...stuck, ...pile].flatMap((c) => c.list));
-  set(
-    next.filter(
-      (m) => shown.has(m) || waitsForClose(m) || m.status === 'loading'
-    )
-  );
+  const next = same
+    ? messages.map((m) => (m === same ? message : m))
+    : [...messages, message];
+  set(withRoom(toFront(next, message.card)));
   return id;
 }
 
@@ -249,7 +270,12 @@ function update(id: string, patch: Partial<Omit<ToastOptions, 'id' | 'from'>>) {
     if (!('keep' in patch)) next.keep = undefined;
     if (!('duration' in patch)) next.duration = undefined;
   }
-  set(messages.map((m) => (m === old ? next : m)));
+  const list = messages.map((m) => (m === old ? next : m));
+  if (status === old.status) return set(list);
+  // Work that was covered comes to the front to say how it ended.
+  const { stuck, pile } = arrangeToasts(messages);
+  const seen = [...stuck, ...pile].some((c) => c.key === old.card);
+  set(withRoom(seen ? list : toFront(list, old.card)));
 }
 
 function close(id?: string | string[]) {
@@ -369,6 +395,8 @@ async function undoOn(id: string, list: ToastMessage[]) {
     undo: undefined,
     group: undefined,
     actions: undefined,
+    keep: undefined,
+    duration: undefined,
     title: done,
     text: list.length > 1 ? undefined : last.text,
     lead: last.lead,
@@ -428,7 +456,13 @@ async function promise<T>(
     value = await run();
   } catch (reason) {
     clearTimeout(timer);
-    const words = typeof error === 'function' ? error(reason) : error;
+    let words: Settled<never>;
+    try {
+      words = typeof error === 'function' ? error(reason) : error;
+    } catch (mistake) {
+      close(id);
+      throw mistake;
+    }
     say(
       'error',
       words && retry && !words.actions

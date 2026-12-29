@@ -115,15 +115,12 @@ function textWidth(text: string) {
   return canvas.measureText(text).width;
 }
 
-/**
- * The brand colour marks what changed. One that is too light to be seen on
- * white, or red enough to read as a problem, gives way to the text colour.
- */
-function isUsableBrand(color: string) {
+/** The light a colour gives off, from 0 to 1, and its three channels. */
+function luminance(color: string) {
   const c = document.createElement('canvas');
   c.width = c.height = 1;
   const ctx = c.getContext('2d', { willReadFrequently: true });
-  if (!ctx) return true;
+  if (!ctx) return undefined;
   ctx.fillStyle = color;
   ctx.fillRect(0, 0, 1, 1);
   const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data)
@@ -132,8 +129,21 @@ function isUsableBrand(color: string) {
       const v = channel / 255;
       return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
     }) as [number, number, number];
-  const contrast = 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05);
-  return contrast >= 3 && !(r > 3 * Math.max(g, b));
+  return { r, g, b, all: 0.2126 * r + 0.7152 * g + 0.0722 * b };
+}
+
+/**
+ * The brand colour marks what changed. One that can't be seen on the card, in
+ * light or in dark, or is red enough to read as a problem, gives way to the
+ * text colour.
+ */
+function isUsableBrand(color: string, card: string) {
+  const brand = luminance(color);
+  const ground = luminance(card);
+  if (!brand || !ground) return true;
+  const [dark, light] = [brand.all, ground.all].sort((a, b) => a - b);
+  const contrast = (light! + 0.05) / (dark! + 0.05);
+  return contrast >= 3 && !(brand.r > 3 * Math.max(brand.g, brand.b));
 }
 
 /* ------------------------------------------------------------------ parts */
@@ -1061,6 +1071,13 @@ export type ToasterProps = {
   bottom?: number | string;
   /** The distance to the side, in pixels. */
   side?: number;
+  /**
+   * An element of the page to stand in, for a small panel where every button
+   * counts: on its bottom edge, as wide as it is. It is given the height the
+   * messages need, so they cover nothing. `align`, `bottom` and `side` are for
+   * messages without one.
+   */
+  slot?: HTMLElement | null;
   className?: string;
   /** The brand colour, when it isn't `primary-base`. */
   brandColor?: string;
@@ -1077,6 +1094,30 @@ function useWindowWidth() {
   );
 }
 
+type Place = { left: number; width: number; bottom: number };
+
+/** Where the slot is in the window. It is followed while messages are up. */
+function usePlace(slot: HTMLElement | null | undefined, live: boolean) {
+  const [place, setPlace] = React.useState<Place | null>(null);
+  React.useLayoutEffect(() => {
+    if (!slot || !live) return;
+    let frame = 0;
+    const read = () => {
+      const r = slot.getBoundingClientRect();
+      const bottom = document.documentElement.clientHeight - r.bottom;
+      setPlace((p) =>
+        p && p.left === r.left && p.width === r.width && p.bottom === bottom
+          ? p
+          : { left: r.left, width: r.width, bottom }
+      );
+      frame = requestAnimationFrame(read);
+    };
+    read();
+    return () => cancelAnimationFrame(frame);
+  }, [slot, live]);
+  return slot ? place : null;
+}
+
 const length = (value: number | string) =>
   typeof value === 'number' ? `${value}px` : value;
 
@@ -1085,6 +1126,7 @@ function Pile({
   align = 'end',
   bottom,
   side,
+  slot,
   className,
   brandColor = 'var(--color-primary-base)',
   host,
@@ -1107,9 +1149,10 @@ function Pile({
   const [heights, setHeights] = React.useState<Record<string, number>>({});
 
   const screen = useWindowWidth();
-  const narrow = screen < NARROW;
+  const place = usePlace(slot, messages.length > 0);
+  const narrow = (place?.width ?? screen) < NARROW;
   const gap = side ?? (narrow ? 12 : 20);
-  const width = narrow ? screen - gap * 2 : WIDTH;
+  const width = place?.width ?? (narrow ? screen - gap * 2 : WIDTH);
   const config = React.useMemo<Config>(
     () => ({ calm, narrow, width, labels }),
     [calm, narrow, width, labels]
@@ -1131,10 +1174,15 @@ function Pile({
     if (!total || !root.current) return;
     const probe = document.createElement('span');
     probe.style.color = brandColor;
+    probe.style.backgroundColor = 'var(--color-bg-white-0)';
     root.current.append(probe);
-    const color = getComputedStyle(probe).color;
+    const { color, backgroundColor } = getComputedStyle(probe);
     probe.remove();
-    setRing(isUsableBrand(color) ? brandColor : 'var(--color-text-strong-950)');
+    setRing(
+      isUsableBrand(color, backgroundColor)
+        ? brandColor
+        : 'var(--color-text-strong-950)'
+    );
   }, [total, brandColor]);
 
   React.useEffect(() => {
@@ -1270,16 +1318,29 @@ function Pile({
     for (let d = 0; d < depth; d++) y += heightOf(pile[n - 1 - d]!) + GAP;
     return -y;
   };
-  let top = !n
-    ? 0
-    : open
-      ? pile.reduce((sum, card) => sum + heightOf(card) + GAP, 0)
-      : frontHeight + GAP * n;
+  const rest = n ? frontHeight + GAP * n : 0;
+  let top = open
+    ? pile.reduce((sum, card) => sum + heightOf(card) + GAP, 0)
+    : rest;
   const above = new Map<string, number>();
   for (const card of [...stuck].reverse()) {
     above.set(card.key, -top);
     top += heightOf(card) + GAP;
   }
+
+  // The room in the page is for the closed pile: one that opens under the
+  // pointer lies over the page, or the page would move under that pointer.
+  const room = Math.max(
+    0,
+    rest + stuck.reduce((sum, card) => sum + heightOf(card) + GAP, 0) - GAP
+  );
+  React.useLayoutEffect(() => {
+    if (!slot) return;
+    slot.style.setProperty('height', `${room}px`);
+    return () => {
+      slot.style.removeProperty('height');
+    };
+  }, [slot, room]);
 
   // One short line on its own is as wide as its words. That is settled when it
   // arrives: a card that changed its width later would jump.
@@ -1310,7 +1371,7 @@ function Pile({
       depth={depth}
       open={open || depth < 0}
       frontHeight={frontHeight}
-      hug={!narrow && !!hugging[c.key]}
+      hug={!place && !narrow && !!hugging[c.key]}
       center={align === 'center'}
       isHeld={isHeld}
       onHeight={(height) =>
@@ -1334,14 +1395,17 @@ function Pile({
         aria-live='off'
         className={cn(
           'fixed z-[99999]',
-          align === 'center' && 'left-1/2 -translate-x-1/2',
+          align === 'center' && !place && 'left-1/2 -translate-x-1/2',
           className
         )}
         style={
           {
             width,
-            insetInlineEnd: align === 'end' ? gap : undefined,
-            bottom: `calc(${length(bottom ?? (narrow ? 12 : 20))} + env(safe-area-inset-bottom, 0px))`,
+            left: place?.left,
+            insetInlineEnd: align === 'end' && !place ? gap : undefined,
+            bottom:
+              place?.bottom ??
+              `calc(${length(bottom ?? (narrow ? 12 : 20))} + env(safe-area-inset-bottom, 0px))`,
             '--toast-ring': ring,
           } as React.CSSProperties
         }
