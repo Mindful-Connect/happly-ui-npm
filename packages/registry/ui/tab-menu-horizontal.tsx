@@ -123,6 +123,24 @@ type TabMenuHorizontalSharedProps = {
   variant?: VariantProps<typeof tabMenuHorizontalVariants>['variant'];
 };
 
+/** The tabs of a row, also those inside a fragment. */
+function rowTabs(children: React.ReactNode): React.ReactNode[] {
+  return React.Children.toArray(children).flatMap((child) => {
+    if (!React.isValidElement<React.PropsWithChildren>(child)) return [child];
+    if (child.type !== React.Fragment) return [child];
+    return rowTabs(child.props.children).map((tab) =>
+      React.isValidElement(tab)
+        ? React.cloneElement(tab, { key: `${child.key}${tab.key}` })
+        : tab
+    );
+  });
+}
+
+const isTab = (
+  child: React.ReactNode
+): child is React.ReactElement<TabMenuHorizontalItemProps> =>
+  React.isValidElement(child) && child.type === TabMenuHorizontalItem;
+
 /**
  * The dark pill of a tab row. The row is drawn twice: as it is, and on top as
  * if every tab were selected, clipped to the current one. Moving the clip
@@ -169,8 +187,9 @@ function TabPill({
         // which would then take up room in the row.
         'pointer-events-none !absolute start-0 top-0 flex h-full items-center gap-2 p-1 opacity-0 [&_*]:pointer-events-none',
         className,
-        // The clip counts from the row's full width.
-        'max-w-none'
+        // The clip counts from the row's full width, and the row's own margin
+        // and offset have already moved the row.
+        '!start-0 !top-0 !m-0 max-w-none !border-0'
       )}
     >
       {children}
@@ -229,24 +248,21 @@ function TabMenuHorizontalRoot({
   const maskImage = buildMaskImage(canScrollLeft, canScrollRight);
 
   // The same row once more with every tab selected, for the pill to uncover.
-  const tabs = React.Children.toArray(children).filter(
-    (child): child is React.ReactElement<TabMenuHorizontalItemProps> =>
-      React.isValidElement(child)
-  );
+  // A row that holds anything but tabs changes without the pill.
+  const inRow = rowTabs(children);
+  const tabs = inRow.every(isTab) ? inRow : [];
   const selectedTab = tabs.find((tab) => tab.props.selected);
   const pill = selectedTab?.key != null && (
     <TabPill
       selected={String(selectedTab.key)}
       className={cn(
         className,
-        (variant ?? selectedTab.props.variant) === 'primary'
-          ? 'bg-primary-base'
-          : 'bg-bg-strong-950'
+        variant === 'primary' ? 'bg-primary-base' : 'bg-bg-strong-950'
       )}
     >
       {tabs.map((tab) =>
         React.cloneElement(tab, {
-          variant: variant ?? tab.props.variant,
+          variant,
           selected: true,
           className: cn(tab.props.className, 'bg-transparent'),
           role: 'presentation',

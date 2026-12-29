@@ -12,7 +12,9 @@ const NEAR = 0.4;
 const FLATTER = 2.5;
 const FULL_SPEED = 900;
 /** After this long without the page's answer it goes back. */
-const NO_ANSWER = 8000;
+const NO_ANSWER = 4000;
+/** The tab under the pill has its own colours back by then (150ms). */
+const LANDED = 200;
 /** A row drawn again within this time carries on where the last one was. */
 const REMEMBER = 4000;
 
@@ -46,7 +48,8 @@ const lastPill = new Map<string, { pill: Pill; when: number }>();
 
 /**
  * Moves the pill of one row. `cover` is the row drawn once more with every tab
- * selected, on one sheet of the pill's colour; this clips it to the pill.
+ * selected, on one sheet of the pill's colour; this clips it to the pill. It
+ * only shows on the way: at rest the selected tab itself does.
  */
 export function tabPill(row: HTMLElement, cover: HTMLElement) {
   const tabs = Array.from(
@@ -60,16 +63,21 @@ export function tabPill(row: HTMLElement, cover: HTMLElement) {
   let frame = 0;
   let last = 0;
   let noAnswer = 0;
+  let hiding = 0;
+  let shown = false;
+  /** Where the cover starts in the row: not at 0 when a right-to-left row
+   *  scrolls. */
+  let from = 0;
 
   const draw = () => {
-    if (!pill) return;
+    if (!pill || !shown) return;
     const { left, right, top } = pill;
     const speed = Math.max(Math.abs(left.speed), Math.abs(right.speed));
     const thin = Math.min(speed / FULL_SPEED, 1) * FLATTER;
     const bottom = cover.offsetHeight - top.at - tabs[current].offsetHeight;
     cover.style.clipPath = `inset(${top.at + thin}px ${
-      cover.offsetWidth - right.at
-    }px ${bottom + thin}px ${left.at}px round 999px)`;
+      cover.offsetWidth - (right.at - from)
+    }px ${bottom + thin}px ${left.at - from}px round 999px)`;
   };
 
   const goBack = () => go(chosen());
@@ -90,7 +98,21 @@ export function tabPill(row: HTMLElement, cover: HTMLElement) {
   };
   /** Until the pill has landed on the chosen tab, all tabs look at rest. */
   const settled = () => {
-    if (!frame && chosen() === current) delete row.dataset.travel;
+    if (frame || chosen() !== current) return;
+    delete row.dataset.travel;
+    clearTimeout(hiding);
+    if (shown) hiding = window.setTimeout(hide, LANDED);
+  };
+  const hide = () => {
+    shown = false;
+    cover.style.opacity = '0';
+    // Its width would keep the row that wide.
+    cover.style.width = '';
+  };
+  const show = () => {
+    clearTimeout(hiding);
+    shown = true;
+    cover.style.opacity = '1';
   };
 
   const tick = (now: number) => {
@@ -110,12 +132,14 @@ export function tabPill(row: HTMLElement, cover: HTMLElement) {
 
   /** Sends the pill to the current tab, or puts it there. */
   const place = (moving: boolean) => {
-    // Without its own last width, which would keep the row that wide.
-    cover.style.width = '';
-    cover.style.width = `${row.scrollWidth}px`;
     const tab = tabs[current];
-    cover.style.opacity = tab ? '1' : '0';
     if (!tab) return;
+    if (shown) {
+      // Without its own last width, which would keep the row that wide.
+      cover.style.width = '';
+      cover.style.width = `${row.scrollWidth}px`;
+      from = cover.offsetLeft;
+    }
     const left = tab.offsetLeft;
     const right = left + tab.offsetWidth;
     const top = tab.offsetTop;
@@ -143,6 +167,7 @@ export function tabPill(row: HTMLElement, cover: HTMLElement) {
     if (index !== current) {
       current = index;
       row.dataset.travel = '';
+      show();
       place(true);
     }
     wait();
@@ -160,7 +185,11 @@ export function tabPill(row: HTMLElement, cover: HTMLElement) {
   if (kept && performance.now() - kept.when < REMEMBER) pill = kept.pill;
   current = chosen();
   place(true);
-  if (frame) row.dataset.travel = '';
+  if (frame) {
+    row.dataset.travel = '';
+    show();
+    place(true);
+  }
   row.addEventListener('click', press, true);
   // A tab's own width changes with its label, as a count in it goes up.
   const sizes = new ResizeObserver(() => place(frame !== 0));
@@ -173,6 +202,8 @@ export function tabPill(row: HTMLElement, cover: HTMLElement) {
       if (pill) lastPill.set(name, { pill, when: performance.now() });
       cancelAnimationFrame(frame);
       stopWaiting();
+      clearTimeout(hiding);
+      hide();
       sizes.disconnect();
       row.removeEventListener('click', press, true);
       delete row.dataset.travel;

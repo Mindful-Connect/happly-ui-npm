@@ -43,19 +43,34 @@ type SparkStatProps = Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> & {
   points: number[];
 };
 
-/** A KPI card: the figure, its change as a pill, and a sparkline. */
 /** How many digits roll past before the right one. */
 const TURNS = 5;
+const ROLL = 700;
+/** Each digit starts this long after the one before it. */
+const BEAT = 30;
 
 /** A figure whose digits roll into place when it appears. */
 function RollingNumber({ value }: { value: number }) {
   const text = value.toLocaleString();
+  const reducedMotion = useReducedMotion();
+  const [rolled, setRolled] = React.useState(false);
+
+  // Once in place it is plain text again, to select, copy and read.
+  React.useEffect(() => {
+    const done = ROLL + text.length * BEAT;
+    const timer = setTimeout(() => setRolled(true), done);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (rolled || reducedMotion) return text;
+
   return (
     <>
       <span className='sr-only'>{text}</span>
       <span
         aria-hidden
-        className='inline-block overflow-hidden [mask-image:linear-gradient(transparent,#000_15%,#000_85%,transparent)] align-bottom'
+        className='inline-block overflow-hidden [mask-image:linear-gradient(transparent,#000_15%,#000_85%,transparent)] align-bottom select-none'
       >
         {Array.from(text).map((char, index) => (
           <Digit key={text.length - index} char={char} place={index} />
@@ -75,7 +90,7 @@ function Digit({ char, place }: { char: string; place: number }) {
       style={
         {
           '--roll-from': `${turns * 100}%`,
-          animationDelay: `${place * 30}ms`,
+          animationDelay: `${place * BEAT}ms`,
         } as React.CSSProperties
       }
     >
@@ -89,6 +104,7 @@ function Digit({ char, place }: { char: string; place: number }) {
   );
 }
 
+/** A KPI card: the figure, its change as a pill, and a sparkline. */
 function SparkStat({
   title,
   value,

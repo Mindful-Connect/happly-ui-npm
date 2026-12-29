@@ -11,14 +11,19 @@ import * as Loader from '@/components/ui/loader';
 const BUTTON_ROOT_NAME = 'ButtonRoot';
 const BUTTON_ICON_NAME = 'ButtonIcon';
 
-function extractText(node: React.ReactNode): string {
-  if (typeof node === 'string') return node;
-  if (typeof node === 'number') return String(node);
-  if (Array.isArray(node)) return node.map(extractText).join('');
-  if (React.isValidElement(node) && node.props) {
-    return extractText((node.props as { children?: React.ReactNode }).children);
-  }
-  return '';
+/** Nothing but icons: no label, and no component that may render one. */
+function isIconOnly(node: React.ReactNode): boolean {
+  const parts = React.Children.toArray(node);
+  return (
+    parts.length > 0 &&
+    parts.every(
+      (part) =>
+        React.isValidElement<React.PropsWithChildren>(part) &&
+        (part.type === ButtonIcon ||
+          part.type === 'svg' ||
+          (part.type === React.Fragment && isIconOnly(part.props.children)))
+    )
+  );
 }
 
 // Tactile press feedback. Disable per-instance with the `static` prop.
@@ -35,8 +40,13 @@ function ButtonLoadingContent({
   loadingText?: string;
 }) {
   // Icon-only button: just the spinner, there is no label to swap.
-  if (!extractText(children)) {
-    return <Loader.Root size={14} color='current' label={loadingText} />;
+  if (isIconOnly(children)) {
+    return (
+      <>
+        <span className='sr-only'>{loadingText}</span>
+        <Loader.Root size={14} color='current' aria-hidden='true' />
+      </>
+    );
   }
 
   return (
@@ -53,7 +63,7 @@ function ButtonLoadingContent({
       </span>
       <span
         aria-hidden='true'
-        className='col-start-1 row-start-1 inline-flex animate-[btn-busy-in_220ms_cubic-bezier(0.16,1,0.3,1)_40ms_backwards] items-center gap-1.5'
+        className='col-start-1 row-start-1 inline-flex animate-[btn-busy-in_220ms_cubic-bezier(0.16,1,0.3,1)_40ms_backwards] items-center gap-1.5 motion-reduce:animate-none'
       >
         <Loader.Root size={14} color='current' />
         <span>
