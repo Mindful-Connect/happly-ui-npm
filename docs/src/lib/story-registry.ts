@@ -91,6 +91,7 @@ import { default as tagMeta, Playground as tag_Playground, Stroke as tag_Stroke,
 import { default as textareaMeta, Playground as textarea_Playground, Demo as textarea_Demo, InteractiveCounter as textarea_InteractiveCounter, HasError as textarea_HasError, WithLabelAndHint as textarea_WithLabelAndHint, Disabled as textarea_Disabled, Simple as textarea_Simple, SimpleResize as textarea_SimpleResize } from '@/components/ui/textarea.stories';
 import { default as themeProviderMeta, Default as themeProvider_Default, Global as themeProvider_Global, MultipleThemes as themeProvider_MultipleThemes } from '@/components/ui/theme-provider.stories';
 import { default as timelineStatusBadgeMeta, Open as timelineStatusBadge_Open, OpenSoon as timelineStatusBadge_OpenSoon, ClosingSoon as timelineStatusBadge_ClosingSoon, Closed as timelineStatusBadge_Closed, MediumSize as timelineStatusBadge_MediumSize, AllStatuses as timelineStatusBadge_AllStatuses, CustomLabel as timelineStatusBadge_CustomLabel } from '@/components/ui/timeline-status-badge.stories';
+import { default as toastMeta, Default as toast_Default, PlainMessages as toast_PlainMessages, WithPicture as toast_WithPicture, Work as toast_Work, Undo as toast_Undo, Several as toast_Several, Offline as toast_Offline } from '@/components/ui/toast.stories';
 import { default as tooltipMeta, Playground as tooltip_Playground, Light as tooltip_Light, Size as tooltip_Size, Position as tooltip_Position, HTMLContent as tooltip_HTMLContent } from '@/components/ui/tooltip.stories';
 import { default as widgetCardMeta, Default as widgetCard_Default, WithDetails as widgetCard_WithDetails, CompactTitle as widgetCard_CompactTitle } from '@/components/ui/widget-card.stories';
 
@@ -1124,6 +1125,18 @@ export const storyRegistry: Record<string, {
     'MediumSize': timelineStatusBadge_MediumSize,
     'AllStatuses': timelineStatusBadge_AllStatuses,
     'CustomLabel': timelineStatusBadge_CustomLabel
+    }
+  },
+  'toast': {
+    meta: toastMeta,
+    stories: {
+    'Default': toast_Default,
+    'PlainMessages': toast_PlainMessages,
+    'WithPicture': toast_WithPicture,
+    'Work': toast_Work,
+    'Undo': toast_Undo,
+    'Several': toast_Several,
+    'Offline': toast_Offline
     }
   },
   'tooltip': {

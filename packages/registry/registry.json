@@ -586,6 +586,12 @@
       "description": "A preconfigured badge for lifecycle timeline statuses (open, opening soon, closing soon, closed) with consistent colors and icons. Composes Badge internally."
     },
     {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "description": "A short message in the corner that shows the thing it is about: its picture, its file, the person, or a small drawing of what changed. With undo, try again and progress."
+    },
+    {
       "name": "tooltip",
       "type": "registry:ui",
       "title": "Tooltip",

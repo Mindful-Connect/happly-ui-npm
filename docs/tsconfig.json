@@ -36,6 +36,8 @@
       "@/lib/h-buddy-pose": ["../packages/registry/lib/h-buddy-pose"],
       "@/lib/h-buddy-art": ["../packages/registry/lib/h-buddy-art"],
       "@/lib/h-buddy-engine": ["../packages/registry/lib/h-buddy-engine"],
+      "@/lib/toast-scenes": ["../packages/registry/lib/toast-scenes"],
+      "@/lib/toast-store": ["../packages/registry/lib/toast-store"],
       "@/lib/h-mark-art": ["../packages/registry/lib/h-mark-art"],
       "@/lib/tab-pill": ["../packages/registry/lib/tab-pill"],
       "@/hooks/*": ["../packages/registry/hooks/*"],

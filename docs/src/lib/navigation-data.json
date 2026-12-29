@@ -466,6 +466,10 @@
       {
         "title": "Stat Strip",
         "href": "/docs/components/stat-strip"
+      },
+      {
+        "title": "Toast",
+        "href": "/docs/components/toast"
       }
     ]
   },
