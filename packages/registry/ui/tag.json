@@ -55,12 +55,18 @@
         "description": "Tags with a dismiss (close) button in stroke and gray variants.",
         "code": "<Tag.Root>\n  Tag\n  <Tag.DismissButton onClick={handleDismiss} />\n</Tag.Root>",
         "stories": ["Dismissable"]
+      },
+      {
+        "title": "Long name",
+        "description": "A name longer than its row wraps. The tag grows, its text starts at the same edge, its corners get tighter than a pill and the dismiss button stays in reach.",
+        "code": "<Tag.Root variant=\"stroke\">\n  Entrepreneuriat féminin et diversité, cohorte d’hiver\n  <Tag.DismissButton onClick={handleDismiss} />\n</Tag.Root>",
+        "stories": ["LongName"]
       }
     ],
     "api": [
       {
         "name": "Tag.Root",
-        "description": "The main tag container.",
+        "description": "The main tag container. One line is a pill. A long name wraps inside its row, aligned to the start, with tighter corners. For a height below the default, pass min-h-0 with it. For a taller one-line tag, pass rounded-full. To truncate instead, pass a max width and put the text in a truncate span.",
         "props": [
           {
             "name": "variant",
@@ -72,7 +78,7 @@
             "name": "rounded",
             "type": "boolean",
             "default": "true",
-            "description": "Whether the tag uses fully rounded corners (pill shape) or medium rounded corners"
+            "description": "Whether a one-line tag is a pill, with tighter corners once a long name wraps, or has medium rounded corners"
           },
           {
             "name": "disabled",

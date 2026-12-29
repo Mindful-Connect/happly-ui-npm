@@ -161,3 +161,26 @@ export const Dismissable = {
     </div>
   ),
 };
+
+export const LongName = {
+  render: () => (
+    <div className='flex w-72 flex-wrap gap-2'>
+      <Tag.Root variant='stroke'>
+        Entrepreneuriat féminin et diversité, cohorte d’hiver
+        <Tag.DismissButton
+          aria-label='Retirer Entrepreneuriat féminin et diversité, cohorte d’hiver'
+          onClick={() => alert('dismiss clicked!')}
+        />
+      </Tag.Root>
+      <Tag.Root>
+        <Tag.Icon as={RiPushpinFill} />
+        Forfait annuel Croissance avec accompagnement personnalisé
+        <Tag.DismissButton
+          aria-label='Retirer Forfait annuel Croissance avec accompagnement personnalisé'
+          onClick={() => alert('dismiss clicked!')}
+        />
+      </Tag.Root>
+      <Tag.Root>Membres</Tag.Root>
+    </div>
+  ),
+};
