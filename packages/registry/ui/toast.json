@@ -1,0 +1,188 @@
+{
+  "$schema": "https://cdn.jsdelivr.net/gh/Mindful-Connect/happly-ui-npm@production/schemas/registry-item.json",
+  "name": "toast",
+  "type": "registry:ui",
+  "title": "Toast",
+  "description": "A short message in the corner that shows the thing it is about: its picture, its file, the person, or a small drawing of what changed. With undo, try again and progress.",
+  "dependencies": ["framer-motion", "@remixicon/react"],
+  "registryDependencies": [
+    "avatar",
+    "compact-button",
+    "file-format-icon",
+    "link-button",
+    "happly-ui-utils"
+  ],
+  "docs": {
+    "lead": "A toast says what just happened, and shows it. The window on the left holds the picture, file or person the message is about, or a small drawing. Good news leaves after five seconds, an undo after ten, and a problem stays until it is closed. For a message that belongs to one place on the page use an Alert, and for the whole page a Banner.",
+    "usage": "import { toast, Toaster } from \"@/components/ui/toast\"\n\n// once, near the root of the app\n<Toaster />\n\n// from anywhere\ntoast.success('Your changes are saved')",
+    "examples": [
+      {
+        "title": "Plain messages",
+        "description": "With no picture to show, name the drawing that fits. Keep the title to what is true now, and use the text for the name of the thing or one line of help.",
+        "code": "toast.success('Link copied', { lead: { kind: 'scene', name: 'copy' } })\n\ntoast.error('This file is over 50 MB', {\n  text: 'Choose a smaller one.',\n  lead: { kind: 'scene', name: 'toobig' },\n})",
+        "stories": ["PlainMessages"]
+      },
+      {
+        "title": "The thing itself",
+        "description": "Show the picture, the person or the file. Pass from, and the picture flies out of that element. A picture that does not load gives way to a drawing.",
+        "code": "toast.success('Course published', {\n  text: course.title,\n  lead: { kind: 'picture', src: course.cover },\n  from: coverRef.current,\n  actions: [{ label: 'View', onClick: openCourse }],\n})\n\ntoast.success('Assigned to Sarah Chen', { lead: { kind: 'person', name: 'Sarah Chen' } })\ntoast.success('File added', { text: file.name, lead: { kind: 'file', name: file.name } })",
+        "stories": ["WithPicture"]
+      },
+      {
+        "title": "Work that takes time",
+        "description": "One message from start to end. Work that is over in 400 ms shows only its end. A failure offers to try again in the same message.",
+        "code": "toast.promise(() => save(form), {\n  loading: { title: 'Saving your changes…' },\n  success: { title: 'Your changes are saved' },\n  error: { title: 'Your changes aren’t saved yet', text: 'They’re still on this page.' },\n  retry: 'Try again',\n})\n\n// real progress\nconst id = toast.loading('Uploading…', { progress: 0 })\ntoast.update(id, { progress: 0.4 })",
+        "stories": ["Work"]
+      },
+      {
+        "title": "Undo",
+        "description": "Say where the thing is with home. In view, its picture flies back and the toast closes. Out of view, the toast says it is back. Messages of one group become one, with Undo all.",
+        "code": "toast.success('Moved to drafts', {\n  text: course.title,\n  lead: { kind: 'picture', src: course.cover },\n  group: 'drafts',\n  many: (n) => `${n} courses moved to drafts`,\n  undo: {\n    label: 'Undo',\n    onUndo: () => publish(course.id),\n    doneTitle: 'Course is live again',\n    failedTitle: 'Still in drafts',\n    retryLabel: 'Try again',\n    home: () => document.getElementById(course.id),\n  },\n})",
+        "stories": ["Undo"]
+      },
+      {
+        "title": "Several at once",
+        "description": "Good news piles up and opens on hover, focus or tap. A problem stays above the pile. Three cards at most, and the same words never come twice.",
+        "code": "toast.error('Your course isn’t live yet', {\n  actions: [{ label: 'Try again', onClick: publish }],\n})",
+        "stories": ["Several"]
+      },
+      {
+        "title": "No connection",
+        "description": "One hook, once in the app. The message stays while the connection is away and says when it is back.",
+        "code": "useOfflineToast({\n  offlineTitle: 'You’re offline',\n  offlineText: 'Your work is safe on this page.',\n  onlineTitle: 'You’re back online',\n  onlineText: 'Everything is up to date.',\n})",
+        "stories": ["Offline"]
+      }
+    ],
+    "api": [
+      {
+        "name": "Toaster",
+        "description": "Where the messages show. Mount it once. It keeps itself above dialogs, F8 moves the focus to the newest message and Escape closes it.",
+        "props": [
+          {
+            "name": "labels",
+            "type": "Partial<ToasterLabels>",
+            "default": "English",
+            "description": "The words of the toaster itself: close, region, more, undoAll and shortcut."
+          },
+          {
+            "name": "align",
+            "type": "'end' | 'center'",
+            "default": "'end'",
+            "description": "The corner, or the middle of the bottom edge."
+          },
+          {
+            "name": "bottom",
+            "type": "number | string",
+            "default": "20, or 12 on phones",
+            "description": "Room under it, for a chat bubble or a bar docked at the bottom."
+          },
+          {
+            "name": "side",
+            "type": "number",
+            "default": "20, or 12 on phones",
+            "description": "Room beside it."
+          },
+          {
+            "name": "brandColor",
+            "type": "string",
+            "default": "the primary colour",
+            "description": "Marks what changed in the drawings. A colour that is too light or reads as an error gives way to the text colour."
+          }
+        ]
+      },
+      {
+        "name": "toast",
+        "description": "toast(options), or toast.success, .information, .warning, .error and .loading with a title and options. Returns the id. toast.update(id, options), toast.close(id) and toast.promise(run, words) do the rest.",
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "description": "What is true now."
+          },
+          {
+            "name": "text",
+            "type": "ReactNode",
+            "description": "The name of the thing, or one line of help."
+          },
+          {
+            "name": "status",
+            "type": "'success' | 'information' | 'warning' | 'error' | 'loading'",
+            "default": "'success'",
+            "description": "Sets the badge, the tint and how long it stays."
+          },
+          {
+            "name": "lead",
+            "type": "ToastLead",
+            "default": "a drawing for the status",
+            "description": "What the window shows: a scene, picture, logo, person or file."
+          },
+          {
+            "name": "from",
+            "type": "Element | null",
+            "description": "The element the picture flies out of, if it is in view."
+          },
+          {
+            "name": "actions",
+            "type": "ToastAction[]",
+            "description": "Two at most, the main one first."
+          },
+          {
+            "name": "undo",
+            "type": "ToastUndo",
+            "description": "A way back: label, onUndo, the words for done and failed, and home."
+          },
+          {
+            "name": "progress",
+            "type": "number",
+            "description": "0 to 1, for work whose progress is known."
+          },
+          {
+            "name": "group",
+            "type": "string",
+            "description": "Undoable messages of one group become one card, with many(count) as its title."
+          },
+          {
+            "name": "keep",
+            "type": "boolean",
+            "default": "false",
+            "description": "Stays until it is closed. Problems always do."
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "description": "Milliseconds on screen, when the length of the text is no guide."
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "description": "The same id updates the message that is up."
+          },
+          {
+            "name": "onClose",
+            "type": "() => void",
+            "description": "Runs when it goes, for whatever reason."
+          }
+        ]
+      },
+      {
+        "name": "useOfflineToast",
+        "description": "Says when the connection goes and when it is back. Takes offlineTitle, offlineText, onlineTitle and onlineText.",
+        "props": []
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "ui/toast.tsx",
+      "type": "registry:ui"
+    },
+    {
+      "path": "lib/toast-scenes.tsx",
+      "type": "registry:lib"
+    },
+    {
+      "path": "lib/toast-store.ts",
+      "type": "registry:lib"
+    }
+  ]
+}

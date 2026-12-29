@@ -11,6 +11,7 @@
     "sync:theme": "bun run scripts/sync-theme-templates.ts",
     "clean": "rm -rf packages/*/dist packages/*/.turbo",
     "lint": "eslint .",
+    "test": "bun test packages/registry",
     "storybook": "bun run --cwd packages/registry storybook",
     "build-storybook": "bun run --cwd packages/registry build-storybook",
     "format": "prettier --write ."
