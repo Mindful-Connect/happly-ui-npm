@@ -12,18 +12,18 @@ export const infoCardVariants = tv({
   slots: {
     root: [
       '@container',
-      // concentric radius: 20px outer = 12px inner (rounded-xl) + 8px padding
-      'relative overflow-clip rounded-20 border border-stroke-soft-200/50 bg-bg-white-0/60 p-2',
-      'flex flex-col gap-2',
+      // Corners stay concentric: 12px tiles sit 6px inside the 20px card.
+      'relative overflow-clip rounded-20 border border-stroke-soft-200/50 bg-bg-white-0/60 p-1.5',
+      'flex flex-col gap-1.5',
     ],
     item: [
-      'flex flex-1 flex-col justify-center gap-1.5 overflow-clip rounded-xl bg-bg-white-0 p-3.5',
+      'flex flex-1 flex-col justify-center gap-1 overflow-clip rounded-xl bg-bg-white-0 p-3',
       'shadow-card-raised',
     ],
     action: [
-      // A 70px square beside the items, a 70px bar under them. Not
+      // A 60px square beside the items, a 60px bar under them. Not
       // `aspect-square`: in a column that made it as tall as the card is wide.
-      'flex min-h-[70px] min-w-[70px] items-center justify-center overflow-visible rounded-xl bg-bg-white-0 p-2',
+      'flex min-h-[60px] min-w-[60px] items-center justify-center overflow-visible rounded-xl bg-bg-white-0 p-2',
       'shadow-card-raised',
       'transition-colors duration-150 ease-out hover:bg-bg-weak-50 cursor-pointer',
     ],
