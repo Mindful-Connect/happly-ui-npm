@@ -641,7 +641,9 @@ function Card({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [title, text, width, start, pad, actions.map((a) => a.label).join()]);
-  const isName = line !== undefined && !/[.!?]$/.test(line);
+  // An address is there to be copied by hand: whole, and it can be selected.
+  const isLink = line !== undefined && /^https?:\/\/\S+$/.test(line);
+  const isName = line !== undefined && !isLink && !/[.!?]$/.test(line);
 
   /* time */
   const mode: Mode =
@@ -793,7 +795,17 @@ function Card({
                   <span
                     // A name may be cut and kept in full in its title. Help
                     // is never cut.
-                    className={isName ? 'line-clamp-2' : 'block'}
+                    className={
+                      isLink
+                        ? 'block cursor-text select-all'
+                        : isName
+                          ? 'line-clamp-2'
+                          : 'block'
+                    }
+                    // Dragging over it selects it and doesn't move the toast.
+                    onPointerDownCapture={
+                      isLink ? (e) => e.stopPropagation() : undefined
+                    }
                     title={isName ? line : undefined}
                   >
                     {text}

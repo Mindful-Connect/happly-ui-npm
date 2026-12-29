@@ -286,15 +286,15 @@ export async function undoToasts(list: ToastMessage[]) {
 
 /** Undoes `list` and tells about it in the message with this id. */
 async function undoOn(id: string, list: ToastMessage[]) {
-  const last = list[list.length - 1]!;
-  const undo = last.undo!;
   const ids = [...list.map((m) => m.id), id];
   const patchAll = (change: (m: ToastMessage) => Partial<ToastMessage>) =>
     set(messages.map((m) => (ids.includes(m.id) ? { ...m, ...change(m) } : m)));
 
   patchAll(() => ({ undoing: true }));
+  // The newest first: each one takes back what was done after the others.
+  const newestFirst = list.slice().reverse();
   const settled = Promise.allSettled(
-    list.map(async (m) => {
+    newestFirst.map(async (m) => {
       await m.undo?.onUndo();
     })
   );
@@ -305,7 +305,18 @@ async function undoOn(id: string, list: ToastMessage[]) {
   ]);
   if (!quick) patchAll(() => ({ status: 'loading' }));
   const outcome = await settled;
-  const failed = list.filter((_, i) => outcome[i]!.status === 'rejected');
+  const failed = newestFirst
+    .filter((_, i) => outcome[i]!.status === 'rejected')
+    .reverse();
+  // One may have closed its own message on the way. Another then speaks for
+  // those that are left.
+  const left = list.filter((m) => find(m.id));
+  if (!find(id) && left.length) {
+    id = left[left.length - 1]!.id;
+    if (!failed.length) list = left;
+  }
+  const last = list[list.length - 1]!;
+  const undo = last.undo!;
 
   if (failed.length) {
     close(ids.filter((other) => other !== id));

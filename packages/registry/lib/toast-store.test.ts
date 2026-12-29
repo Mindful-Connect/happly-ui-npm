@@ -170,6 +170,30 @@ describe('undo', () => {
     expect(back).toHaveBeenCalledTimes(2);
     expect(titles()).toEqual(['2 back']);
   });
+  test('takes back the newest first', async () => {
+    const order: number[] = [];
+    [1, 2, 3].forEach((n) =>
+      toast.success(`${n}`, { group: 'g', undo: undo(() => order.push(n)) })
+    );
+    await undoToasts(up());
+    expect(order).toEqual([3, 2, 1]);
+  });
+
+  test('one that closes itself does not leave the others working', async () => {
+    toast.success('A gone', { group: 'g', undo: undo(() => wait(80)) });
+    const b: string = toast.success('B gone', {
+      group: 'g',
+      undo: undo(async () => {
+        await wait(80);
+        toast.close(b);
+      }),
+    });
+    await undoToasts(up());
+    expect(up()).toHaveLength(1);
+    expect(up()[0]!.status).toBe('success');
+    expect(up()[0]!.undoing).toBeUndefined();
+  });
+
   test('a failed one says so and tries only what failed again', async () => {
     let fail = true;
     const good = mock();
