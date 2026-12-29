@@ -5,7 +5,7 @@
   "title": "Spark Stat",
   "description": "A KPI card: a figure, its change as a coloured pill, and a sparkline of its recent shape. Uses namespace exports: SparkStat.Root.",
   "version": "1.0.0",
-  "dependencies": ["recharts@^3.8.1"],
+  "dependencies": ["recharts@^3.8.1", "framer-motion"],
   "registryDependencies": ["happly-ui-utils", "widget-card"],
   "docs": {
     "lead": "A figure with its change against the previous period and a sparkline. The pill and the line take their colour from the trend.",
@@ -55,7 +55,7 @@
           {
             "name": "value",
             "type": "number",
-            "description": "The figure, formatted with toLocaleString"
+            "description": "The figure, formatted with toLocaleString. Its digits roll into place when the card appears"
           },
           {
             "name": "delta",

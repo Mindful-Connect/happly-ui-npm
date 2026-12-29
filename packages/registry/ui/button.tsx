@@ -21,12 +21,12 @@ function extractText(node: React.ReactNode): string {
   return '';
 }
 
-const LETTER_DELAY = 40;
-const LETTER_DURATION = 300;
-
 // Tactile press feedback. Disable per-instance with the `static` prop.
 const PRESS_SCALE = 'active:[&:not(:disabled)]:scale-[0.96]';
 
+/** Working: the label steps up and out, the spinner and the word come in
+ *  behind it. Seen at once and done in a quarter of a second, so it is there
+ *  even when the answer is quick. */
 function ButtonLoadingContent({
   children,
   loadingText = 'Loading',
@@ -34,91 +34,39 @@ function ButtonLoadingContent({
   children: React.ReactNode;
   loadingText?: string;
 }) {
-  const text = extractText(children);
-  const exitLetters = text.split('');
-  const loadingLetters = loadingText.split('');
-  const exitEndMs = exitLetters.length * LETTER_DELAY + LETTER_DURATION;
-  const enterEndMs =
-    exitEndMs + loadingLetters.length * LETTER_DELAY + LETTER_DURATION;
+  // Icon-only button: just the spinner, there is no label to swap.
+  if (!extractText(children)) {
+    return <Loader.Root size={14} color='current' label={loadingText} />;
+  }
 
   return (
-    <span className='relative inline-flex items-center gap-1.5 overflow-hidden'>
-      {/* Every visual part of the loading state is hidden from assistive
-          technology — the spinner, the per-letter animation and the outgoing
-          label are all echoes of one fact. A single `sr-only` string carries
-          the button's accessible name instead, so it announces "Loading" and
-          not the loading letters concatenated with the label they replaced.
-          The Loader's own `role="status"` is suppressed here: a live region
-          inside a button would announce a second time. */}
+    // Both share one cell, so the button is never narrower than its label.
+    <span className='grid items-center justify-items-center overflow-hidden py-0.5'>
+      {/* The one thing a screen reader hears; the rest only shows it. The
+          Loader's own role="status" would say it a second time. */}
       <span className='sr-only'>{loadingText}</span>
-
-      {/* Spinner — delayed until exit completes */}
-      <Loader.Root
-        size={14}
-        color='current'
-        aria-hidden='true'
-        style={{
-          animation: `btn-fade-in 200ms ease-out ${exitEndMs}ms forwards`,
-          opacity: 0,
-        }}
-      />
-
-      {/* Enter text (determines layout width) */}
-      <span className='inline-flex' aria-hidden='true'>
-        {loadingLetters.map((letter, i) => (
-          <span
-            key={i}
-            className='inline-block'
-            style={{
-              animation: `btn-letter-in ${LETTER_DURATION}ms ease-out ${exitEndMs + i * LETTER_DELAY}ms forwards`,
-              opacity: 0,
-            }}
-          >
-            {letter}
-          </span>
-        ))}
-        <span
-          style={{
-            animation: `btn-dot-1 2s ease-in-out ${enterEndMs}ms infinite`,
-            opacity: 0,
-          }}
-        >
-          .
-        </span>
-        <span
-          style={{
-            animation: `btn-dot-2 2s ease-in-out ${enterEndMs}ms infinite`,
-            opacity: 0,
-          }}
-        >
-          .
-        </span>
-        <span
-          style={{
-            animation: `btn-dot-3 2s ease-in-out ${enterEndMs}ms infinite`,
-            opacity: 0,
-          }}
-        >
-          .
-        </span>
-      </span>
-
-      {/* Exit text (absolute overlay, animates away) */}
       <span
         aria-hidden='true'
-        className='absolute inset-0 inline-flex items-center justify-center'
+        className='col-start-1 row-start-1 inline-flex animate-[btn-label-out_150ms_cubic-bezier(0.16,1,0.3,1)] items-center gap-3 opacity-0'
       >
-        {exitLetters.map((letter, i) => (
-          <span
-            key={i}
-            className='inline-block'
-            style={{
-              animation: `btn-letter-out ${LETTER_DURATION}ms ease-in ${i * LETTER_DELAY}ms forwards`,
-            }}
-          >
-            {letter === ' ' ? '\u00A0' : letter}
-          </span>
-        ))}
+        {children}
+      </span>
+      <span
+        aria-hidden='true'
+        className='col-start-1 row-start-1 inline-flex animate-[btn-busy-in_220ms_cubic-bezier(0.16,1,0.3,1)_40ms_backwards] items-center gap-1.5'
+      >
+        <Loader.Root size={14} color='current' />
+        <span>
+          {loadingText}
+          {[1, 2, 3].map((dot) => (
+            <span
+              key={dot}
+              style={{ animation: `btn-dot-${dot} 2s ease-in-out infinite` }}
+            >
+              .
+            </span>
+          ))}
+        </span>
       </span>
     </span>
   );

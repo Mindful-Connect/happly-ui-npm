@@ -321,15 +321,26 @@ function Calendar({
 
   return (
     <motion.div
+      // Marks for an app that moves its pages; they do nothing on their own.
+      data-motion-glides
       animate={{ height: heightState.height }}
       // JS-driven height is not covered by the CSS reduced-motion switch.
       transition={{
-        duration: shouldReduceMotion ? 0 : heightState.collapsing ? 0.15 : 0.2,
-        ease: 'easeInOut',
+        duration: shouldReduceMotion ? 0 : heightState.collapsing ? 0.18 : 0.24,
+        ease: [0.16, 1, 0.3, 1],
       }}
       className={cn('overflow-hidden', className)}
     >
-      <div ref={contentRef} className='flex min-h-[292px] flex-col'>
+      <div
+        ref={contentRef}
+        className='flex min-h-[292px] flex-col'
+        data-motion-step={
+          view === 'days'
+            ? displayMonth.getFullYear() * 12 + displayMonth.getMonth()
+            : view
+        }
+        data-motion-step-part='tbody'
+      >
         {view === 'years' && (
           <YearGrid
             startYear={yearGridStart}

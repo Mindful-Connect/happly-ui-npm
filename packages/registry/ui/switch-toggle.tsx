@@ -53,7 +53,7 @@ const SwitchToggleList = React.forwardRef<
           {/* floating bg */}
           <div
             className={cn(
-              'bg-bg-white-0 shadow-toggle-switch absolute inset-y-1 left-0 -z-10 rounded-full transition-transform duration-300',
+              'bg-bg-white-0 shadow-toggle-switch absolute inset-y-1 left-0 -z-10 rounded-full transition-[transform,width] duration-[240ms] ease-[cubic-bezier(0.2,0,0,1)]',
               {
                 hidden: !mounted,
               },
@@ -63,7 +63,6 @@ const SwitchToggleList = React.forwardRef<
             style={{
               transform: `translate3d(${lineStyle.left}px, 0, 0)`,
               width: `${lineStyle.width}px`,
-              transitionTimingFunction: 'cubic-bezier(0.65, 0, 0.35, 1)',
             }}
             aria-hidden='true'
           />

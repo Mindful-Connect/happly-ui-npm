@@ -937,6 +937,8 @@ function FilterDropdownComposed({
         onFocusOutside={
           keepOpenOnFocusOutside ? (event) => event.preventDefault() : undefined
         }
+        // A mark for an app that moves its pages; it does nothing on its own.
+        data-motion-step={view === 'categories' ? 1 : 2}
         className={cn(view === 'categories' && 'w-[224px]', contentClassName)}
       >
         {/* Rendered empty for the life of the panel and updated in place —

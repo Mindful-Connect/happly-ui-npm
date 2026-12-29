@@ -67,7 +67,10 @@ function BarChart({
           >
             <div
               className={cn(
-                'relative min-h-2 w-full rounded-xl transition-[background-color] duration-150',
+                'relative min-h-2 w-full rounded-xl',
+                // The bars rise from the baseline when they first show, and go
+                // to their new height when the period or the filter changes.
+                '[transition:background-color_150ms_ease-out,height_320ms_cubic-bezier(0.16,1,0.3,1)] [@starting-style]:!h-2',
                 isFeatured(item.label) ? 'bg-chart-2' : 'bg-chart-muted'
               )}
               // 8px + share * (available height - 8px): zero keeps the
