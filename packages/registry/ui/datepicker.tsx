@@ -155,7 +155,9 @@ function MonthGrid({
         <div className='grid grid-cols-4 gap-x-2 gap-y-2.5'>
           {MONTHS.map((name, i) => {
             const active = i === currentMonth && displayYear === currentYear;
-            const off = isOff(i);
+            // The shown month stays open, or a calendar with every day blocked
+            // would have no way back to its days.
+            const off = !active && isOff(i);
             return (
               <button
                 key={name}
@@ -166,7 +168,7 @@ function MonthGrid({
                   gridCellClass,
                   'h-16',
                   active && gridCellActiveClass,
-                  off && !active && gridCellOffClass
+                  off && gridCellOffClass
                 )}
                 onClick={() => onSelectMonth(i)}
               >
@@ -228,7 +230,7 @@ function YearGrid({
         <div className='grid grid-cols-4 gap-x-2 gap-y-2.5'>
           {years.map((year) => {
             const active = year === currentYear;
-            const off = isOff(year);
+            const off = !active && isOff(year);
             return (
               <button
                 key={year}
@@ -238,7 +240,7 @@ function YearGrid({
                   gridCellClass,
                   'h-16',
                   active && gridCellActiveClass,
-                  off && !active && gridCellOffClass
+                  off && gridCellOffClass
                 )}
                 onClick={() => onSelectYear(year)}
               >
