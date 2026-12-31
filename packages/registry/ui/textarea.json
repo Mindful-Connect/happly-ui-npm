@@ -46,9 +46,15 @@
       },
       {
         "title": "Simple",
-        "description": "Simple textarea without container wrapper or resize handle.",
+        "description": "Simple textarea without container wrapper or resize handle. It draws the same border and focus ring as Input.",
         "code": "<Textarea.Root placeholder=\"...\" simple />",
         "stories": ["Simple"]
+      },
+      {
+        "title": "Simple Has Error",
+        "description": "Simple textarea in error state. The red ring stays while the field has focus.",
+        "code": "<FormField.Root\n  label=\"Enter Your Message\"\n  htmlFor=\"message\"\n  error=\"Write at least 20 characters.\"\n>\n  <Textarea.Root id=\"message\" simple />\n</FormField.Root>",
+        "stories": ["SimpleHasError"]
       },
       {
         "title": "Simple Resize",

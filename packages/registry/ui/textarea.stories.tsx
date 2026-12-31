@@ -108,6 +108,20 @@ export const Simple = {
   ),
 };
 
+export const SimpleHasError = {
+  render: () => (
+    <div className='w-full min-w-[480px]'>
+      <FormField.Root
+        label='Enter Your Message'
+        htmlFor='simple-message'
+        error='Write at least 20 characters.'
+      >
+        <Textarea.Root id='simple-message' defaultValue='Hello' simple />
+      </FormField.Root>
+    </div>
+  ),
+};
+
 export const SimpleResize = {
   render: () => (
     <div className='w-full min-w-[480px]'>

@@ -182,10 +182,15 @@ const Textarea = React.forwardRef<
               'placeholder:text-text-soft-400 placeholder:transition-[color] placeholder:duration-150 placeholder:ease-out placeholder:select-none',
               // hover placeholder
               'group-hover/textarea:placeholder:text-text-sub-600',
-              // focus — neutralize any upstream :focus ring/shadow bleed (the
-              // wrapper paints the focus ring; the element itself stays clean).
-              'focus:shadow-none focus:ring-0 focus:ring-offset-0 focus:outline-none',
-              'focus-visible:shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none',
+              // focus
+              'focus:outline-none focus-visible:outline-none',
+              // Neutralize any upstream :focus ring/shadow bleed: the wrapper
+              // paints the focus ring and the element itself stays clean. Not
+              // on `simple`, which has no wrapper and paints its own ring.
+              !simple && [
+                'focus:shadow-none focus:ring-0 focus:ring-offset-0',
+                'focus-visible:shadow-none focus-visible:ring-0 focus-visible:ring-offset-0',
+              ],
               // focus placeholder
               'focus:placeholder:text-text-sub-600',
             ],
