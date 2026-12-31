@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { RiArrowLeftSLine, RiArrowRightSLine } from '@remixicon/react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { DayPicker } from 'react-day-picker';
+import { DayPicker, isMatch, type Matcher } from 'react-day-picker';
 
 import { compactButtonVariants } from '@/components/ui/compact-button';
 import { cn } from '@/lib/happly-ui-utils';
@@ -60,6 +60,11 @@ function intlLocaleOf(locale: CalendarProps['locale']): string {
   return code && !code.startsWith('en') ? code : 'en-US';
 }
 
+/** The first year of the group of 12 that holds `year`. */
+function yearGridStartOf(year: number): number {
+  return year - (year % 12);
+}
+
 function monthLabel(index: number, intlLocale: string): string {
   if (intlLocale === 'en-US') return MONTHS[index];
   return new Date(2000, index, 1).toLocaleDateString(intlLocale, {
@@ -74,7 +79,7 @@ const navButtonClass = compactButtonVariants({
 
 const gridCellClass = cn(
   'flex items-center justify-center rounded-lg text-label-sm text-text-sub-600 tabular-nums outline-none',
-  'transition-[background-color,color,box-shadow] duration-150 ease-out cursor-pointer select-none',
+  'transition-[background-color,color,box-shadow] duration-150 ease-out cursor-pointer select-none disabled:cursor-default',
   'hover:bg-bg-weak-50 hover:text-text-strong-950',
   // The background swap alone is a ~1.03:1 change — the focus ring is what
   // makes the keyboard position visible.
@@ -84,6 +89,10 @@ const gridCellClass = cn(
 const gridCellActiveClass =
   'bg-primary-base text-primary-contrast hover:bg-primary-base hover:text-primary-contrast';
 
+/** A month or year without a day to pick: the grey of a blocked day. The one
+ *  shown keeps its fill. */
+const gridCellOffClass = '!text-text-soft-400 hover:bg-transparent';
+
 function MonthGrid({
   displayYear,
   currentMonth,
@@ -92,6 +101,7 @@ function MonthGrid({
   onPrevYear,
   onNextYear,
   onClickCaption,
+  isOff,
   intlLocale,
   navLabels,
 }: {
@@ -102,9 +112,17 @@ function MonthGrid({
   onPrevYear: () => void;
   onNextYear: () => void;
   onClickCaption: () => void;
+  isOff: (month: number) => boolean;
   intlLocale: string;
   navLabels: CalendarNavLabels;
 }) {
+  // The button that opened this list is gone, so the focus moves to the month
+  // shown instead of falling back to the page.
+  const shownRef = React.useRef<HTMLButtonElement>(null);
+  React.useLayoutEffect(() => {
+    shownRef.current?.focus({ preventScroll: true });
+  }, []);
+
   return (
     <div className='flex min-h-[292px] w-[332px] max-w-full grow flex-col gap-y-3 p-4'>
       <div className='bg-bg-weak-50 relative flex h-9 shrink-0 items-center justify-center rounded-lg'>
@@ -135,22 +153,27 @@ function MonthGrid({
 
       <div className='flex grow flex-col justify-center'>
         <div className='grid grid-cols-4 gap-x-2 gap-y-2.5'>
-          {MONTHS.map((name, i) => (
-            <button
-              key={name}
-              type='button'
-              className={cn(
-                gridCellClass,
-                'h-16',
-                i === currentMonth &&
-                  displayYear === currentYear &&
-                  gridCellActiveClass
-              )}
-              onClick={() => onSelectMonth(i)}
-            >
-              {monthLabel(i, intlLocale)}
-            </button>
-          ))}
+          {MONTHS.map((name, i) => {
+            const active = i === currentMonth && displayYear === currentYear;
+            const off = isOff(i);
+            return (
+              <button
+                key={name}
+                type='button'
+                disabled={off}
+                ref={active ? shownRef : undefined}
+                className={cn(
+                  gridCellClass,
+                  'h-16',
+                  active && gridCellActiveClass,
+                  off && !active && gridCellOffClass
+                )}
+                onClick={() => onSelectMonth(i)}
+              >
+                {monthLabel(i, intlLocale)}
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>
@@ -163,6 +186,7 @@ function YearGrid({
   onSelectYear,
   onPrevChunk,
   onNextChunk,
+  isOff,
   navLabels,
 }: {
   startYear: number;
@@ -170,6 +194,7 @@ function YearGrid({
   onSelectYear: (year: number) => void;
   onPrevChunk: () => void;
   onNextChunk: () => void;
+  isOff: (year: number) => boolean;
   navLabels: CalendarNavLabels;
 }) {
   const years = Array.from({ length: 12 }, (_, i) => startYear + i);
@@ -201,20 +226,26 @@ function YearGrid({
 
       <div className='flex grow flex-col justify-center'>
         <div className='grid grid-cols-4 gap-x-2 gap-y-2.5'>
-          {years.map((year) => (
-            <button
-              key={year}
-              type='button'
-              className={cn(
-                gridCellClass,
-                'h-16',
-                year === currentYear && gridCellActiveClass
-              )}
-              onClick={() => onSelectYear(year)}
-            >
-              {year}
-            </button>
-          ))}
+          {years.map((year) => {
+            const active = year === currentYear;
+            const off = isOff(year);
+            return (
+              <button
+                key={year}
+                type='button'
+                disabled={off}
+                className={cn(
+                  gridCellClass,
+                  'h-16',
+                  active && gridCellActiveClass,
+                  off && !active && gridCellOffClass
+                )}
+                onClick={() => onSelectYear(year)}
+              >
+                {year}
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>
@@ -266,28 +297,44 @@ function Calendar({
     [controlledMonth, onMonthChange]
   );
 
-  const [yearGridStart, setYearGridStart] = React.useState(() => {
-    const y = displayMonth.getFullYear();
-    return y - (y % 12);
-  });
+  const [yearGridStart, setYearGridStart] = React.useState(() =>
+    yearGridStartOf(displayMonth.getFullYear())
+  );
 
   const handleCaptionClick = () => {
     setView('months');
   };
 
+  // From the 1st: a 31st or a 29 February would spill into the month after.
+  const showMonth = (year: number, month: number) =>
+    handleMonthChange(new Date(year, month, 1));
+
   const handleMonthSelect = (monthIndex: number) => {
-    const next = new Date(displayMonth);
-    next.setMonth(monthIndex);
-    handleMonthChange(next);
+    showMonth(displayMonth.getFullYear(), monthIndex);
     setView('days');
   };
 
   const handleYearSelect = (year: number) => {
-    const next = new Date(displayMonth);
-    next.setFullYear(year);
-    handleMonthChange(next);
+    showMonth(year, displayMonth.getMonth());
     setView('months');
   };
+
+  // What no day can be picked in: the first and last day and `disabled`, as
+  // DayPicker reads them.
+  const { fromDate, toDate, disabled } = rest;
+  const blocked: Matcher[] = [
+    ...[disabled ?? []].flat(),
+    ...(fromDate ? [{ before: fromDate }] : []),
+    ...(toDate ? [{ after: toDate }] : []),
+  ];
+  const monthIsOff = (year: number, month: number) =>
+    blocked.length > 0 &&
+    Array.from(
+      { length: new Date(year, month + 1, 0).getDate() },
+      (_, i) => new Date(year, month, i + 1)
+    ).every((day) => isMatch(day, blocked));
+  const yearIsOff = (year: number) =>
+    MONTHS.every((_, month) => monthIsOff(year, month));
 
   const shouldReduceMotion = useReducedMotion();
   const contentRef = React.useRef<HTMLDivElement>(null);
@@ -346,6 +393,7 @@ function Calendar({
             startYear={yearGridStart}
             currentYear={displayMonth.getFullYear()}
             onSelectYear={handleYearSelect}
+            isOff={yearIsOff}
             onPrevChunk={() => setYearGridStart((s) => s - 12)}
             onNextChunk={() => setYearGridStart((s) => s + 12)}
             navLabels={navLabels}
@@ -358,22 +406,17 @@ function Calendar({
             currentMonth={displayMonth.getMonth()}
             currentYear={displayMonth.getFullYear()}
             onSelectMonth={handleMonthSelect}
-            onPrevYear={() => {
-              const next = new Date(displayMonth);
-              next.setFullYear(next.getFullYear() - 1);
-              handleMonthChange(next);
-            }}
-            onNextYear={() => {
-              const next = new Date(displayMonth);
-              next.setFullYear(next.getFullYear() + 1);
-              handleMonthChange(next);
-            }}
+            isOff={(month) => monthIsOff(displayMonth.getFullYear(), month)}
+            onPrevYear={() =>
+              showMonth(displayMonth.getFullYear() - 1, displayMonth.getMonth())
+            }
+            onNextYear={() =>
+              showMonth(displayMonth.getFullYear() + 1, displayMonth.getMonth())
+            }
             intlLocale={intlLocale}
             navLabels={navLabels}
             onClickCaption={() => {
-              setYearGridStart(
-                displayMonth.getFullYear() - (displayMonth.getFullYear() % 20)
-              );
+              setYearGridStart(yearGridStartOf(displayMonth.getFullYear()));
               setView('years');
             }}
           />
