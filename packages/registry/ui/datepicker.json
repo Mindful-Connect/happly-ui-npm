@@ -38,6 +38,12 @@
         "stories": ["ApprovalDemo"]
       },
       {
+        "title": "Limited Dates",
+        "description": "No day after today can be picked. In the month and year lists, months and years without a day to pick are grey too. fromDate, toDate and disabled all count.",
+        "code": "<Datepicker.Calendar mode=\"single\" selected={date} onSelect={setDate} toDate={new Date()} />",
+        "stories": ["LimitedDates"]
+      },
+      {
         "title": "Range",
         "description": "Date range selection in a popover.",
         "code": "<Datepicker.Calendar mode=\"range\" selected={range} onSelect={setRange} />",
@@ -75,6 +81,21 @@
             "type": "boolean",
             "default": "true",
             "description": "Show days from adjacent months"
+          },
+          {
+            "name": "fromDate / toDate",
+            "type": "Date",
+            "description": "The first and the last day that can be picked"
+          },
+          {
+            "name": "disabled",
+            "type": "Matcher | Matcher[]",
+            "description": "Days that can't be picked. The month and year lists call a function given here for days outside the month shown too."
+          },
+          {
+            "name": "onMonthChange",
+            "type": "(month: Date) => void",
+            "description": "Callback when another month is shown, with the first day of that month"
           },
           {
             "name": "navLabels",

@@ -141,6 +141,22 @@ export const ApprovalDemo = {
   render: () => <ApprovalDemoRender />,
 };
 
+function LimitedDatesRender() {
+  const [date, setDate] = React.useState<Date | undefined>(undefined);
+
+  return (
+    <Datepicker.Calendar
+      mode='single'
+      selected={date}
+      onSelect={setDate}
+      toDate={new Date()}
+    />
+  );
+}
+export const LimitedDates = {
+  render: () => <LimitedDatesRender />,
+};
+
 function RangeDemoRender() {
   const [open, setOpen] = React.useState(false);
   const [range, setRange] = React.useState<DateRange | undefined>(undefined);

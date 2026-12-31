@@ -544,7 +544,7 @@ const Content = React.forwardRef<HTMLTextAreaElement, ContentProps>(
         defaultValue={value}
         onChange={onChange}
         className={cn(
-          'thin-scrollbar hover:!bg-bg-white-0 hover:!ring-stroke-soft-200',
+          'thin-scrollbar hover:!bg-bg-white-0 hover:[&:not(:focus)]:!ring-stroke-soft-200',
           className
         )}
         style={{ minHeight: height }}
